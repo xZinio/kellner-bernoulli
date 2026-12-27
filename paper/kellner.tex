@@ -17,7 +17,7 @@
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 \title[Bernoulli polynomials with integral derivatives]{Kellner's conjectures on Bernoulli polynomials\\ with integral derivatives}
 \author{Carlos Kuban}
-\date{Revised draft, November 2026}
+\date{Revised draft, December 2026}
 \begin{document}
 \begin{abstract}
 We prove that for $n\ge1$ the derivative $B_n'(x)$ of the $n$th Bernoulli polynomial has integral coefficients if and only if
@@ -33,7 +33,12 @@ We also study the least $k=a(n)$ for which the $k$th derivative of $B_n(x)$ has 
 $a(n)\le\lceil\sqrt{n+2}\,\rceil-1$, with equality when $n+1$ is the square of a prime, determine the least $n$ with $a(n)>k$ for every
 $k$, and prove $a(n)>(\sqrt n-1)/(4\log^2n)$, using the explicit lower bound $\sqrt n/(4\log^2n)$, valid for all $n>192$, for the
 number of primes $p>\sqrt n$ with $s_p(n)\ge p$. This makes Kellner's theorem that each value occurs only finitely often in $a(n)$
-effective. We conjecture that $a(n)\sim\sqrt n$.
+effective. Finally, using an exact criterion for $B_n^{(k)}(x)\in\ZZ[x]$ when $n$ is close to $k^2$, exponential sums over primes and
+primes in short intervals, we show that $a(n)=\sqrt n+O(n^{49/100}(\log n)^{33/25})$, and that
+$a(n)=1+\max\{n\bmod c:c(c-1)\le n,\ \fl{n/c}+1\text{ prime}\}$ for all large $n$. On average $\sqrt n-a(n)$ is of order
+$n^{1/4}\sqrt{\log n}$: for $0<x\le1$ the proportion of $n$ with $\sqrt n-a(n)<x\,n^{1/4}\sqrt{\log n}$ lies between $c_0x^2$ and $x^2$,
+and $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for almost all $n$. We conjecture that $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting
+distribution function $1-e^{-x^2}$, in agreement with computations up to $2^{35}$.
 \end{abstract}
 \maketitle
 
@@ -132,7 +137,21 @@ non-effective results of \cite{BLMS}. In Section~\ref{sec:index} we find the lea
 (Theorem~\ref{thm:gap}), show that $a(n)\le\lceil\sqrt{n+2}\,\rceil-1$ with equality when $n+1$ is the square of a prime
 (Corollary~\ref{cor:index}), prove that $\omega(\Dp_n)>\sqrt n/(4\log^2n)$ for all $n>192$ (Theorem~\ref{thm:explicit}), and deduce
 the effective bounds $a(n)>(\sqrt n-1)/(4\log^2n)$ and $\max\Sb_k<10^5k^2\log^4(k+1)+k$ for all $k$ (Corollary~\ref{cor:effective}).
-Thus $a(n)=n^{1/2+o(1)}$, and we conjecture that $a(n)\sim\sqrt n$ (Conjecture~\ref{conj:index}).
+In Section~\ref{sec:size} we give an exact criterion for $n\in\Sb_k$ when $n\le2k^2+3k-1$ (Theorem~\ref{thm:near}); for instance,
+$a(n)\ge A$ whenever $n+1=AB$ with $A\le B$ and $B$ prime (Corollary~\ref{cor:AB}). The criterion gives a closed formula:
+$a(n)=1+\max\{n\bmod c:c(c-1)\le n,\ \fl{n/c}+1\text{ is prime}\}$ whenever the right-hand side is at least about $\sqrt{n/2}$
+(Corollary~\ref{cor:formula}), and so for all large $n$. Combining the criterion with Vaaler's approximation
+of the sawtooth function, an estimate of Granville and Ramar\'e for exponential sums over primes, and Huxley's theorem on primes in short
+intervals, we prove that
+\[
+a(n)=\sqrt n+O\bigl(n^{49/100}(\log n)^{33/25}\bigr),
+\]
+so that $a(n)\sim\sqrt n$ and $|\Sb_k|\sim\max\Sb_k\sim k^2$ (Theorem~\ref{thm:asymp}). On average we find the order of magnitude of
+$\sqrt n-a(n)$: for $0<x\le1$ the set of $n$ with $\sqrt n-a(n)<x\,n^{1/4}\sqrt{\log n}$ has upper density at most $x^2$ and lower
+density at least $c_0x^2$, with an absolute constant $c_0>0$ (Theorem~\ref{thm:density}), and $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for
+almost all $n$ (Theorem~\ref{thm:almostall}). For squares, $t-a(t^2)>\sqrt{t\log t}/6$ for infinitely many $t$
+(Theorem~\ref{thm:squares}). We conjecture that $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting distribution function
+$1-e^{-x^2}$, and that the largest values of $\sqrt n-a(n)$ are of order $n^{1/4}\log n$ (Conjecture~\ref{conj:size}).
 
 \section{The counting lemma}
 
@@ -405,32 +424,386 @@ Corollary~\ref{cor:higher}. Hence $a(n)>k$ for all such $k$, which proves the lo
 
 By the asymptotic formula $\omega(\Dp_m)\sim2\sqrt m/\log m$ of \cite{B17,BLMS}, the proof of (c) also gives
 $a(n)\ge(2+o(1))\sqrt n/\log n$, but without an explicit error term. The sets $\Sb_k$ for $k\le24$ (Corollary~\ref{cor:higher}) are far
-from intervals, but the ratio $\max\Sb_k/k^2$, which is $60$ for $k=1$, is about $8$ for $k=24$, and the data below, for much larger
-$n$, support the following.
+from intervals, and the ratio $\max\Sb_k/k^2$, which is $60$ for $k=1$, is still about $8$ for $k=24$. Nevertheless $a(n)\sim\sqrt n$,
+and $\max\Sb_k\sim k^2$, as we show next.
 
-\begin{conjecture}\label{conj:index}
-$a(n)\sim\sqrt n$ as $n\to\infty$; equivalently, $\max\Sb_k\sim k^2$ as $k\to\infty$.
+\section{The size of the integral index}\label{sec:size}
+
+We describe $\Sb_k$ near $k^2$ exactly, and deduce that $a(n)=\sqrt n+O(n^{49/100}(\log n)^{33/25})$, and that on average
+$\sqrt n-a(n)$ is of order $n^{1/4}\sqrt{\log n}$. For integers $m,k\ge1$ we call a prime $p$ a \emph{witness} for $(m,k)$ if
+$s_p(m)\ge p$ and $p$ divides none of $m,m+1,\dots,m+k-1$. By \eqref{eq:crit}, for $1\le k\le n$ and $m=n-k+1$ we have $n\notin\Sb_k$ if
+and only if there is a witness for $(m,k)$; and a witness for $(m,k)$ is a witness for $(m,k')$ whenever $1\le k'\le k$.
+
+\begin{lemma}\label{lem:small}
+Let $m,k\ge1$. If a prime $p\le\sqrt m$ is a witness for $(m,k)$, then $m>2k(k+1)$.
+\end{lemma}
+\begin{proof}
+Let $j\ge0$ be least with $p\mid m+j$. Then $k\le j\le p-1$, so that $p\ge k+1$. If $m\ge2p^2$, then $m>2k(k+1)$. Otherwise
+$m=p^2+bp+d$ with $0\le b,d<p$, and $d=p-j\le p-k$. Now $s_p(m)=1+b+d\ge p$ gives $b\ge k-1$, so that $m>p^2+(k-1)p\ge(k+1)\cdot2k$.
+\end{proof}
+
+\begin{lemma}\label{lem:large}
+Let $m,k\ge1$, and let $p>\sqrt m$ be a prime. Then $p$ is a witness for $(m,k)$ if and only if $m+k\le cp<m+c$ for some
+integer~$c$.
+\end{lemma}
+\begin{proof}
+As $m<p^2$, we have $m=ap+r$ with $0\le a,r<p$, and $s_p(m)=a+r$. If $p$ is a witness, then $r\ge1$, and $c=a+1$ satisfies $cp=m+j$
+with $j=p-r\in[1,p-1]$. As $p\nmid m+i$ for $0\le i<k$, we have $j\ge k$; and $s_p(m)=a+p-j\ge p$ gives $j\le a<c$. So
+$m+k\le cp<m+c$. Conversely, let $m+k\le cp<m+c$ and $j=cp-m$, so that $k\le j<c$. Then $c(p-1)<cp-j=m<p^2$, so that $c\le p+1$;
+and $c=p+1$ is impossible, as it gives $m=cp-j\ge cp-c+1=p^2$. Hence $1\le j<c\le p$, and $m=(c-1)p+(p-j)$ has the base-$p$ digits
+$c-1$ and $p-j$, so that $s_p(m)=p+(c-1-j)\ge p$. Finally $m+i\equiv i-j\not\equiv0\pmod p$ for $0\le i<k$, as $0<j-i<p$.
+\end{proof}
+
+\begin{theorem}\label{thm:near}
+Let $1\le k\le n$ and $m=n-k+1$, and suppose that $m\le2k(k+1)$. Then $B_n^{(k)}(x)\notin\ZZ[x]$ if and only if there are an integer
+$c$ and a prime $p>\sqrt m$ with
+\[
+n<cp\le n+c-k .
+\]
+For such $c$ and $p$ we have $k<c<m/\fl{\sqrt m}$ and $p=\fl{n/c}+1$.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:crit} and Lemma~\ref{lem:small}, $n\notin\Sb_k$ if and only if some prime $p>\sqrt m$ is a witness for $(m,k)$. As
+$m+k=n+1$, the condition of Lemma~\ref{lem:large} reads $n<cp\le n+c-k$. This interval of length $c-k$ contains $cp$, so $c>k$, and
+it contains no other multiple of $c$, so $p=\fl{n/c}+1$. Finally $c(p-1)\le n-k=m-1$, and $p-1\ge\fl{\sqrt m}$.
+\end{proof}
+
+So for $k$ near $\sqrt n$ only the few integers $c$ in $(k,m/\fl{\sqrt m})$ have to be tested, each with a single candidate $p$.
+
+The maximal $k$ for which the condition of Theorem~\ref{thm:near} can hold gives a closed formula for $a(n)$.
+
+\begin{corollary}\label{cor:formula}
+For $n\ge1$ let
+\[
+M(n)=\max\bigl\{n\bmod c:\ c\ge2,\ c(c-1)\le n,\ \fl{n/c}+1\text{ is prime}\bigr\},
+\]
+with $M(n)=0$ if there is no such $c$. Then $a(n)\ge M(n)+1$, with equality if $n-M(n)\le2(M(n)+1)(M(n)+2)$.
+\end{corollary}
+\begin{proof}
+Let $c\ge2$, $q=\fl{n/c}+1$ and $r=n\bmod c$, so that $n=c(q-1)+r$ and $cq=n-r+c$. Then $q^2+r-(n+1)=(q-1)(q+1-c)$, so that for
+prime $q$ we have $q^2>n-r+1$ if and only if $c\le q$, that is, $c(c-1)\le n$. Let $M=M(n)$; then $M<n$. If $M\ge1$ and $c$ attains the
+maximum, then $r=M$, $q>\sqrt{n-M+1}$ and $n+1\le cq<n-M+1+c$, so $q$ is a witness for $(n-M+1,M)$ by Lemma~\ref{lem:large}, and
+$a(n)>M$. Now let $n-M\le2(M+1)(M+2)$, and suppose that $a(n)>M+1$. Theorem~\ref{thm:near} with $k=M+1$ gives an integer $c$ such that
+$q=\fl{n/c}+1$ is a prime with $q^2>n-M$ and $cq\le n+c-M-1$, that is, $r\ge M+1$. Then $q^2>n-r+1$, so that $c(c-1)\le n$ and
+$r\le M$, a contradiction.
+\end{proof}
+
+If $k=a(n)-1\ge1$ satisfies $n-k+1\le2k(k+1)$, then Theorem~\ref{thm:near} gives $c$ with $q=\fl{n/c}+1$ prime, $q^2>n-k+1$ and
+$n\bmod c\ge k$, so that $c(c-1)\le n$ as in the proof, and $M(n)\ge k$; hence $M(n)=a(n)-1$, and the condition of
+Corollary~\ref{cor:formula} holds. By Theorem~\ref{thm:asymp} below, this is the case for all large $n$, so that
+\[
+a(n)=1+\max\bigl\{n\bmod c:\ c(c-1)\le n,\ \fl{n/c}+1\text{ is prime}\bigr\}\qquad\text{for all large }n;
+\]
+and the condition of Corollary~\ref{cor:formula} holds for all $n$ with $1\,802\,378\le n<2^{24}$. As $n\bmod c<c$, it suffices to
+test the $c$ with $c(c-1)\le n$ downwards from the largest one, until $c-1$ does not exceed the largest remainder found; for large $n$
+these are about $\sqrt n-a(n)$ values of $c$.
+
+\begin{corollary}\label{cor:AB}
+If $n+1=AB$ with $1\le A\le B$ and $B$ prime, then $a(n)\ge A$.
+\end{corollary}
+\begin{proof}
+We may assume that $A\ge2$. Let $k=A-1$ and $m=n-k+1=A(B-1)+1$. Then $m<B^2$, and $c=A$, $p=B$ satisfy $m+k=cp<m+c$. So $B$ is a
+witness for $(m,k)$ by Lemma~\ref{lem:large}, and $n\notin\Sb_{A-1}$.
+\end{proof}
+
+For $A=B$ this is the case of equality in Corollary~\ref{cor:index}. The same mechanism produces values of $a(n)$ well below $\sqrt n$.
+
+\begin{theorem}\label{thm:family}
+Let $d\ge2$ and $t\ge3d^2$ be integers, and $n=t^2-d^2-1$. If $t+d$ is prime, then $a(n)\ge t-d$. If $t+d$ is composite, then
+$a(n)\le t-2d+1$, so that $\sqrt n-a(n)>2d-\frac32$.
+\end{theorem}
+\begin{proof}
+The first claim is Corollary~\ref{cor:AB} with $A=t-d$ and $B=t+d$. Let $k=t-2d+1$ and $m=n-k+1=t^2-t-(d-1)^2$. As
+$t\ge3d^2\ge(2+\sqrt2)(2d-1)$, we have $\sqrt2\,k\ge t$, so that $2k(k+1)>t^2>m$. Also $m>(t-1)^2$, so that the primes $p>\sqrt m$ are
+those with $p\ge t$. Suppose that $c$ and a prime $p\ge t$ satisfy $n<cp\le n+c-k$. By Theorem~\ref{thm:near}, $k<c<m/(t-1)<t$, so
+$c=t-y$ with $1\le y\le2d-2$. Writing $p=t+y+z$ we have $cp=t^2-y^2+z(t-y)$, and the condition becomes
+\[
+y^2-d^2\le z(t-y)\le y^2-y-(d-1)^2-1 .
+\]
+If $y<d$, the right-hand side is negative, so $z\le-1$ and $z(t-y)\le y-t<-d^2\le y^2-d^2$. If $y>d$, the left-hand side is positive,
+so $z\ge1$ and $z(t-y)\ge t-2d+2>3d^2-8d+4\ge y^2-y-(d-1)^2-1$. Hence $y=d$, and $0\le z(t-d)\le d-2<t-d$ gives $z=0$, that is,
+$p=t+d$. So if $t+d$ is composite, then $n\in\Sb_k$ by Theorem~\ref{thm:near}. Finally $\sqrt n>t-\frac12$, as $t>d^2+\frac54$.
+\end{proof}
+
+Taking $t\in\{3d^2,3d^2+1\}$ with $t+d$ even, we get $\sqrt n-a(n)>(2/\sqrt3)\,n^{1/4}-2$ for infinitely many $n$. Theorem~\ref{thm:squares}
+below improves this by a factor $\sqrt{\log n}$. First we show that $\sqrt n-a(n)$ is always smaller than $\sqrt n$ by a power of $n$.
+
+\begin{theorem}\label{thm:asymp}
+There is an absolute constant $C$ such that $a(n)>\sqrt n-Cn^{49/100}(\log n)^{33/25}$ for all $n\ge2$. Hence
+\[
+a(n)=\sqrt n+O\bigl(n^{49/100}(\log n)^{33/25}\bigr)\qquad\text{and}\qquad\max\Sb_k=k^2+O\bigl(k^{99/50}(\log k)^{33/25}\bigr),
+\]
+and the same estimate holds for $|\Sb_k|$. In particular $a(n)\sim\sqrt n$ and $|\Sb_k|\sim\max\Sb_k\sim k^2$.
+\end{theorem}
+
+The second statement follows from the first, as $a(n)<\sqrt n+1$ by Corollary~\ref{cor:index}, $n\in\Sb_k$ implies $a(n)\le k$, and
+$k^2+2k-1\le|\Sb_k|\le\max\Sb_k$. For the proof of the first statement let $e(x)=e^{2\pi ix}$, $\psi(x)=x-\fl x-\frac12$, and let
+$\Lambda$ be the von Mangoldt function. We use three results from analytic number theory.
+\begin{itemize}
+\item[(i)] Huxley's theorem \cite{Hux}: $\pi(x+y)-\pi(x)\sim y/\log x$ as $x\to\infty$, uniformly for $x^{7/12+\varepsilon}\le y\le x$.
+\item[(ii)] Vaaler's approximation of $\psi$ \cite{V}, in the form of \cite[(4.1), (4.2)]{BLMS} (see also \cite[Theorem 6.1]{Bo}): for every real
+$x\ge1$ and every integer $H\ge1$,
+\[
+\psi(x)=-\sum_{0<|h|\le H}\Phi\Bigl(\frac h{H+1}\Bigr)\frac{e(hx)}{2\pi ih}+R_H(x),\qquad
+|R_H(x)|\le\frac1{2H+2}\sum_{|h|\le H}\Bigl(1-\frac{|h|}{H+1}\Bigr)e(hx),
+\]
+where $0<\Phi(t)<1$ for $0<|t|<1$, and the last sum is real and nonnegative.
+\item[(iii)] An estimate of Granville and Ramar\'e \cite[Theorem 9]{GR}, in the form of \cite[Lemma 4.5]{BLMS}: if $M\le x^{3/5}/5$ and
+$M<N\le2M$, then
+\[
+\Bigl|\sum_{M<\ell\le N}\Lambda(\ell)\,e\Bigl(\frac x\ell\Bigr)\Bigr|<17\,(x^2M^{19})^{1/24}(\log16M)^{11/4}.
+\]
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymp}]
+Let $C_0=1200$, let $m$ be large and $s=\fl{\sqrt m}$, and let $D$ be an integer with
+$C_0s^{49/50}(\log s)^{33/25}\le D\le s/10$. We show that there is a witness for $(m,s-D)$. This implies the theorem (small $n$ are covered by enlarging the constant): for large $n$ let
+$D'=\lceil C_0n^{49/100}(\log n)^{33/25}\rceil+2$, $k=\fl{\sqrt n}-D'$ and $m=n-k+1$; then $\fl{\sqrt n}-1\le s\le\fl{\sqrt n}$, so $D=s-k\in[D'-1,D']$ satisfies the hypothesis, and
+$n\notin\Sb_k$, that is, $a(n)>k\ge\sqrt n-(C_0+4)\,n^{49/100}(\log n)^{33/25}$.
+
+Let $k=s-D$, $U=\fl{D/2}$, and let $P$ be the set of primes in $I=(s,s+U]$. For a prime $p>\sqrt m$ let
+\[
+\delta_p=\Bigl\lfloor\frac{m-1}{p-1}\Bigr\rfloor-\Bigl\lfloor\frac{m+k-1}p\Bigr\rfloor .
+\]
+Write $m=ap+r$ with $0\le a,r<p$. Then $m-1=a(p-1)+(a+r-1)$ with $0\le a+r-1\le2p-3$, so the first term is $a+1$ if $s_p(m)=a+r\ge p$,
+and $a$ otherwise; and the second term minus $a$ is the number of multiples of $p$ among $m+1,\dots,m+k-1$. As $s_p(m)\ge p$ implies
+$r\ge1$, that is, $p\nmid m$, we get $\delta_p=1$ if $p$ is a witness for $(m,k)$, and $\delta_p\le0$ otherwise. So it suffices to show
+that $\sum_{p\in P}\delta_p>0$.
+
+Let $f_1(t)=(m-1)/(t-1)$ and $f_2(t)=(m+k-1)/t$. Then $\delta_p=F(p)-\psi(f_1(p))+\psi(f_2(p))$ with
+\[
+F(t)=f_1(t)-f_2(t)=\frac{m-1-k(t-1)}{t(t-1)} .
+\]
+For $p\in P$ we have $p-1=s+u$ with $0\le u<U\le D/2$, so $m-1-k(p-1)\ge s^2-1-(s-D)(s+u)\ge s(D-u)-1>sD/2-1$, while
+$p(p-1)<(s+D/2)^2<1.11\,s^2$. Hence $F(p)>0.44\,D/s$, and
+\begin{equation}\label{eq:delta}
+\sum_{p\in P}\delta_p>0.44\,\frac Ds|P|-\Bigl|\sum_{p\in P}\psi(f_1(p))\Bigr|-\Bigl|\sum_{p\in P}\psi(f_2(p))\Bigr| .
+\end{equation}
+By (i), $|P|\ge U/(2\log s)\ge D/(5\log s)$, as $U>s^{0.9}$. Let $H=\lceil5s/D\rceil\le6s/D$. Summing (ii) over $p\in P$ and using
+$|\Phi|<1$, we get for $j=1,2$
+\begin{equation}\label{eq:vaaler}
+\Bigl|\sum_{p\in P}\psi(f_j(p))\Bigr|\le\frac{|P|}{2H+2}+\sum_{h=1}^H\Bigl(\frac1{\pi h}+\frac1{H+1}\Bigr)|S_j(h)|
+\le0.1\,\frac Ds|P|+2\sum_{h=1}^H\frac{|S_j(h)|}h,
+\end{equation}
+where $S_j(h)=\sum_{p\in P}e(hf_j(p))$. Let $1\le h\le H$, let $x_1=h(m-1)$, $x_2=h(m+k-1)$, $g_1(t)=(m-1)/(t(t-1))$ and $g_2=0$, so
+that $hf_j(t)=x_j/t+hg_j(t)$, and let $\varphi_j(t)=e(hg_j(t))/\log t$. Then
+\[
+S_j(h)=\sum_{\ell\in I}\Lambda(\ell)\,e\Bigl(\frac{x_j}\ell\Bigr)\varphi_j(\ell)-\sum_{\substack{q^i\in I\\ i\ge2}}\frac{e(hf_j(q^i))}i,
+\]
+the last sum over prime powers, of which there are fewer than $2\sqrt s$ in $I\subset(s,2s]$. By partial summation the first sum is at
+most $\bigl(|\varphi_j(s+U)|+V_j\bigr)\max_{s<N\le s+U}\bigl|\sum_{s<\ell\le N}\Lambda(\ell)e(x_j/\ell)\bigr|$, where
+$V_j=\sum_{s<\ell<s+U}|\varphi_j(\ell+1)-\varphi_j(\ell)|$. For $t\ge s+1$ we have
+$|g_1'(t)|\le2(m-1)/(t(t-1)^2)<3/s$, so
+\[
+|\varphi_j(\ell+1)-\varphi_j(\ell)|\le\frac{6\pi h}{s\log s}+\frac1{\log\ell}-\frac1{\log(\ell+1)},
+\qquad |\varphi_j(s+U)|+V_j\le\frac{2+6\pi hU/s}{\log s}\le\frac{60}{\log s},
+\]
+as $hU\le HD/2\le3s$. We apply (iii) with $M=s$ and $x=x_j\in[s^2/2,2hs^2]$, which is possible as $s\le(s^2/2)^{3/5}/5$ and $s+U\le2s$; here
+$(x_j^2s^{19})^{1/24}\le2h^{1/12}s^{23/24}$.
+Hence $|S_j(h)|\le2100\,h^{1/12}s^{23/24}(\log s)^{7/4}$, and as $\sum_{h\le H}h^{-11/12}\le12H^{1/12}$, \eqref{eq:vaaler} gives
+\[
+\Bigl|\sum_{p\in P}\psi(f_j(p))\Bigr|\le0.1\,\frac Ds|P|+50\,400\,H^{1/12}s^{23/24}(\log s)^{7/4}.
+\]
+Inserting this in \eqref{eq:delta}, and using $|P|\ge D/(5\log s)$ and $H\le6s/D$, we get
+\[
+\sum_{p\in P}\delta_p>\frac{0.048\,D^2}{s\log s}-1.2\cdot10^5\Bigl(\frac sD\Bigr)^{1/12}s^{23/24}(\log s)^{7/4},
+\]
+which is positive if $D^{25/12}>2.5\cdot10^6\,s^{49/24}(\log s)^{11/4}$. This follows from the hypothesis
+$D\ge C_0s^{49/50}(\log s)^{33/25}$, as $(2.5\cdot10^6)^{12/25}<C_0$.
+\end{proof}
+
+The exponent $49/100$ comes from (iii): a bound $O(x^\alpha M^\beta)$ for these sums, up to powers of $\log M$, gives the exponent
+$(1+3\alpha+\beta)/(4+2\alpha)$ in the same way, which is smaller than $1/2$ if and only if $2\alpha+\beta<1$. In the other direction we have the following.
+
+\begin{lemma}\label{lem:squares}
+Let $t\ge3$ and $0\le D\le t-3$ be integers, let $k=t-1-D$, and suppose that $t^2-k+1\le2k(k+1)$. Then $a(t^2)\le t-1-D$ if and only
+if there are no integers $y,e\ge1$ with
+\[
+y^2<e(t-y)\le y^2-y+D+1
+\]
+such that $t+y+e$ is prime.
+\end{lemma}
+\begin{proof}
+Let $n=t^2$ and $m=n-k+1=t^2-t+D+2$. Then $(t-1)^2<m<t^2$, so the primes $p>\sqrt m$ are those with $p\ge t$. By
+Theorem~\ref{thm:near}, $a(n)>k$ if and only if $t^2<cp\le t^2+c-k$ for some $c$ and some prime $p\ge t$. This is impossible for
+$c\ge t+1$, as then $cp\ge c+t^2-1>t^2+c-k$, and for $c=t$, as then $p\ge t+1$ and $cp\ge t^2+t>t^2+c-k$. So $c=t-y$ with $1\le y<t$.
+Writing $p=t+y+e$, we have $cp=t^2-y^2+e(t-y)$, and the condition becomes $y^2<e(t-y)\le y^2-y+D+1$; in particular $e\ge1$ and
+$p\ge t+2$.
+\end{proof}
+
+\begin{theorem}\label{thm:squares}
+For infinitely many $t$ we have $t-a(t^2)>\sqrt{t\log t}/6$. Consequently $\sqrt n-a(n)>n^{1/4}\sqrt{\log n}/9$ for infinitely many $n$,
+and $\limsup_{n\to\infty}(\sqrt n-a(n))/n^{1/4}=\infty$.
+\end{theorem}
+\begin{proof}
+Let $S$ be large, $D=\fl{\sqrt{S\log S}/4}$ and $E=(\log S)/7$. For $t\in(S,2S]$, Lemma~\ref{lem:squares} applies, as $k=t-1-D>0.9\,t$;
+so $a(t^2)\le t-1-D$ unless $t+y+e$ is prime for a pair $(y,e)$ in the set $Q(t)$ of pairs of integers $y,e\ge1$ with
+$y^2<e(t-y)\le y^2-y+D+1$. Let $B$ be the set of $t\in(S,2S]$ for which this happens. We show that $|B|<S$. This proves the first claim,
+as $D+1>\sqrt{(t/2)\log(t/2)}/4>\sqrt{t\log t}/6$ for $t\in(S,2S]$; the second follows with $n=t^2$.
+
+Let $(y,e)\in Q(t)$ with $t\in(S,2S]$. Then $y\le D$, and $e(t-y)\le y^2+D$ with $t-y\ge S/2$, so $e\le2(D^2+D)/S\le E$. Moreover
+$y^2<et\le2eS$, and $eS<et\le y^2+ey+D<(y+e)^2+D$, so that $y+e>\sqrt{eS-D}\ge\sqrt{eS}-\sqrt{\log S}$. So $y$ lies in an interval
+$Y_e$ of length less than $(\sqrt2-1)\sqrt{eS}+\log S$. For a fixed pair $(y,e)$, the integers $t$ with $(y,e)\in Q(t)$ are those in
+the interval $(y+y^2/e,\,y+y^2/e+L]$ with $L=(D+1-y)/e$, and then $t+y+e$ runs over the integers of an interval of length~$L$. By the
+Brun--Titchmarsh inequality in the form of Montgomery and Vaughan \cite[Theorem 2]{MV}, an interval $(x,x+L]$ with $L>1$ contains fewer
+than $2L/\log L$ primes. So at most $8L/\log S\le8(D+1)/(e\log S)$ elements of $B$ come from the pair $(y,e)$ if $L\ge S^{1/4}$, and at
+most $L+1<S^{1/4}+1$ otherwise; the latter happens only for $y>D+1-eS^{1/4}$, so for fewer than $eS^{1/4}+1$ values of $y$. Hence,
+using $\sum_{e\le E}e^{-1/2}\le2\sqrt E$ and $\sum_{e\le E}e^{-1}\le1+\log E$,
+\begin{align*}
+|B|&\le\sum_{e\le E}\Bigl(\frac{8(D+1)}{e\log S}\bigl((\sqrt2-1)\sqrt{eS}+\log S+1\bigr)+(eS^{1/4}+1)(S^{1/4}+1)\Bigr)\\
+&\le\frac{16(\sqrt2-1)(D+1)\sqrt{SE}}{\log S}+o(S),
+\end{align*}
+and the main term is at most $\frac{16(\sqrt2-1)}{4\sqrt7}S+o(S)<0.63\,S$.
+\end{proof}
+
+So $\sqrt n-a(n)$ is larger than $n^{1/4}\sqrt{\log n}/9$ infinitely often, and smaller than $n^{1/2-1/100+o(1)}$ always. On average
+we can determine its order of magnitude. For $x>0$ let $E_x$ be the set of integers $n\ge2$ with $\sqrt n-a(n)<x\,n^{1/4}\sqrt{\log n}$.
+
+\begin{theorem}\label{thm:density}
+There is an absolute constant $c_0>0$ such that for every $x>0$
+\[
+c_0\min(x^2,1)\le\liminf_{X\to\infty}\frac{|E_x\cap[1,X]|}X\le\limsup_{X\to\infty}\frac{|E_x\cap[1,X]|}X\le x^2 .
+\]
+\end{theorem}
+
+So for every $\varepsilon>0$ we have $\sqrt n-a(n)\ge\varepsilon\,n^{1/4}\sqrt{\log n}$ for all $n$ outside a set of upper density at
+most $\varepsilon^2$, while $\sqrt n-a(n)<n^{1/4}\sqrt{\log n}$ on a set of positive lower density. In particular, the second statement
+of Theorem~\ref{thm:squares} holds with any constant smaller than $1$ in place of $1/9$.
+
+\begin{proof}
+We may assume that $x\le1$, as $E_1\subset E_x$ for $x>1$. For integers $n\ge2$ and $D\ge0$ let $s=\fl{\sqrt n}$, $k=s-D$ and
+$m=n-k+1$, and let $N_D(n)$ be the number of primes $p>\sqrt m$ such that $n<cp\le n+c-k$ for some integer $c$. If $n$ is large and
+$D\le n^{1/3}$, then $m\le2k(k+1)$, so that $a(n)>k$ if and only if $N_D(n)\ge1$, by Theorem~\ref{thm:near}; moreover each such $c$
+satisfies $k<c\le s+2$, so that $c$ is unique, as $(n,n+c-k]$ is shorter than $p$, and we denote it by $c_p$. Also $p\ge s$ and
+$c_pp\le n+D+2$.
+
+Let $D^+(n)=\lceil x\,n^{1/4}\sqrt{\log n}\,\rceil$ and $D^-(n)=\fl{x\,n^{1/4}\sqrt{\log n}}-1$. If $a(n)\le s-D^+(n)$ then
+$\sqrt n-a(n)\ge D^+(n)$, and if $a(n)>s-D^-(n)$ then $\sqrt n-a(n)<D^-(n)+1$; so for large $n$
+\[
+N_{D^-(n)}(n)\ge1\ \Longrightarrow\ n\in E_x\ \Longrightarrow\ N_{D^+(n)}(n)\ge1 .
+\]
+In the rest of the proof $D=D(n)$ is either $D^+(n)$ or $D^-(n)$, and $N(n)=N_{D(n)}(n)$; implied constants are absolute, and $o(1)$
+refers to $X\to\infty$, for fixed $x$. Let $X$ be large and $X/2<n\le X$. For $p$ counted by $N(n)$ let $\delta=p-c_p$. Then
+$\delta\ge-2$, and as $p-1<n/c_p$ and $c_p\ge k+1$, we have $\delta<n/(k+1)-k<2D+1+2D^2/s<3D$.
+
+\emph{First moment.} Fix a prime $p$ and an integer $c=p-\delta$ with $\delta\ge0$. The $n$ with $c_p=c$ are those with
+$cp-c+k\le n<cp$; this interval is shorter than $D+3$, so $\fl{\sqrt n}$ and $D(n)$ vary by at most $1$ on it, and its $n$ satisfy
+$m\le n-s+D+1<p^2$. So the number of these $n$ differs from $\max(0,c-\sqrt{cp}+D(p^2))$ by $O(1+x^2\log X)$. As
+$c-\sqrt{cp}=c(1-\sqrt{1+\delta/c})$ lies between $-\delta/2$ and $-\delta/2+\delta^2/(8c)$, and $\delta^2/c\ll x^2\log X$, summing
+over $\delta\ge0$ gives $D(p^2)^2+O(D(p^2)(1+x^2\log X))=2x^2p\log p\,(1+o(1))$. The values $-2\le\delta<0$ contribute $O(D)$ for each
+$p$, and so $o(X)$ in all. The primes involved lie in $[\sqrt{X/2}-1,\sqrt X+4D]$, and those within $4D$ of $\sqrt{X/2}$ or of $\sqrt X$ contribute $O(D^3)=o(X)$
+in all. By the prime number theorem, $\sum_{p\le y}p\log p\sim y^2/2$, so that
+\begin{equation}\label{eq:first}
+\sum_{X/2<n\le X}N(n)=\Bigl(\frac{x^2}2+o(1)\Bigr)X .
+\end{equation}
+With $D=D^+$ this gives $|E_x\cap(X/2,X]|\le(x^2/2+o(1))X$, and summing over the intervals $(X/2^{i+1},X/2^i]$ proves the upper bound.
+
+\emph{Second moment.} Here $D$ stands for $D(X)$, which is at least $D(n)$ for $n\le X$. Let $p\ne p'$ be counted by $N(n)$, and let $c=c_p$, $c'=c_{p'}$, $\delta=p-c$, $\delta'=p'-c'$, $g=p'-p$ and
+$\nu=\delta'-\delta-2g$. Then $p,p'\in[s,s+3D+1]$, so that $1\le|g|\le4D$ and $|\delta'-g|\le6D$, and
+\[
+cp-c'p'=p\nu+g(\delta'-g),\qquad|cp-c'p'|\le D+1,
+\]
+as $cp$ and $c'p'$ lie in $(n,n+D+2]$. Given $p$, $g$, $\delta'$ and $\nu$, the integers $c$, $c'$ and $p'$ are determined, and fewer
+than $D+3$ integers $n$ have $cp,c'p'\in(n,n+D+2]$. If $cp=c'p'$, then $p\mid c'$, so that $c'=p$ (as $p\ge s$ and $c'\le s+2<2p$)
+and $c=p'$; then $p,p'\in[s,s+2]$, which happens for at most one pair $\{p,p'\}$ for each $s\ge3$, so these $n$ contribute
+$O(D\sqrt X)=o(X)$. Otherwise, if $\nu=0$, then $1\le|g|\,|\delta'-g|\le D+1$, so that $|g|\le D+1$ and there are at most $4D/|g|$
+choices for $\delta'$. If $\nu\ne0$, then $|p\nu|\le8D|g|$, and for each $\nu$ the number $\delta'-g$ lies in an interval of length
+$(2D+2)/|g|$; so there are at most $(16D|g|/p)(7D/|g|)\le200D^2/\sqrt X$ choices for $(\delta',\nu)$. Let $\pi_2(g)$ be the number of
+primes $p\in[\sqrt{X/2}-1,2\sqrt X]$ such that $p+g$ is also prime. Then
+\[
+\sum_{X/2<n\le X}N(n)\bigl(N(n)-1\bigr)\le o(X)+(D+3)\sum_{1\le|g|\le4D}\pi_2(g)\Bigl(\frac{4D}{|g|}+\frac{200D^2}{\sqrt X}\Bigr).
+\]
+Here $\pi_2(g)=0$ for odd $g$, and by Selberg's sieve \cite[Theorem 3.11]{HR}, $\pi_2(g)\ll\mathfrak S(g)\sqrt X/\log^2X$ uniformly
+for even $g$ with $0<|g|\le\sqrt X$, where $\mathfrak S(g)=\prod_{p\mid g,\,p>2}(p-1)/(p-2)$. As
+$\mathfrak S(g)\le\sum_{d\mid g}\mu^2(d)3^{\omega(d)}/d$, we have $\sum_{0<|g|\le G}\mathfrak S(g)\ll G$ and
+$\sum_{0<|g|\le G}\mathfrak S(g)/|g|\ll\log2G$. Hence
+\[
+\sum_{X/2<n\le X}N(n)\bigl(N(n)-1\bigr)\ll\frac{D^2\log D\,\sqrt X}{\log^2X}+\frac{D^4}{\log^2X}+o(X)\ll(x^2+x^4)X+o(X).
+\]
+With \eqref{eq:first} and $x\le1$ this gives $\sum_{X/2<n\le X}N(n)^2\ll x^2X$. By the Cauchy--Schwarz inequality, with $D=D^-$, the
+number of $n\in(X/2,X]$ with $N(n)\ge1$, and hence $|E_x\cap(X/2,X]|$, is at least $\bigl(\sum N(n)\bigr)^2/\sum N(n)^2\gg x^2X$. This
+proves the lower bound.
+\end{proof}
+
+Primes in almost all short intervals give an upper bound for $\sqrt n-a(n)$ for almost all $n$.
+
+\begin{theorem}\label{thm:almostall}
+For every $\varepsilon>0$ we have $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for all $n$ outside a set of density~$0$.
+\end{theorem}
+\begin{proof}
+By Huxley's zero density estimate \cite{Hux}, for every $\theta>1/6$ all but $o(Y)$ integers $y\le Y$ have a prime in $[y,y+y^\theta]$.
+We may assume that $\varepsilon\le1/12$. Let $n$ be large, $s=\fl{\sqrt n}$, $D=\fl{n^{1/3+\varepsilon}}-1$, $k=s-D$ and $m=n-k+1$, and
+write $n=s^2+r$ with $0\le r\le2s$. If $r<s-D$, let $I$ be the set of integers $i\ge0$ with $s-D-r\le i^2<s-r-i$, and for $i\in I$ let
+$c=s-i$ and $p=s+i+1$; then $n=c(s+i)+i^2+r$ with $k\le i^2+r<c$. If $r\ge s-D$, let $t=s+1$ and $e=t^2-n\in[1,s+D+1]$, let $I$ be the
+set of integers $i\ge1$ with $t-1-D+e\le i^2<t+e-i$, and for $i\in I$ let $c=t-i$ and $p=t+i+1$; then $n=c(t+i)+i^2-e$ with
+$k\le i^2-e<c$. In both cases $cp=n-(n\bmod c)+c$ with $n\bmod c\ge k$, so that $m+k\le cp<m+c$; and $p\ge s+1>\sqrt m$. So if one of
+these $p$ is prime, then $a(n)>k$ by Lemma~\ref{lem:large}, that is, $\sqrt n-a(n)<D+1\le n^{1/3+\varepsilon}$.
+
+The numbers $p$ form a set $J$ of consecutive integers with least element $y\in(s,s+3\sqrt s]$. In the first case $I$ contains the
+integers in $[\sqrt{s-D-r},\sqrt{s-r}-1]$, so $|J|\ge\sqrt{s-r}-\sqrt{s-D-r}-2\ge D/(2\sqrt s)-2$; in the second case $I$ contains the
+integers in $[\sqrt{t-1-D+e},\sqrt{t+e}-1]$, so $|J|\ge D/(3\sqrt s)-2$. Hence $J$ contains $[y,y+y^{1/6+\varepsilon}]$ if $s$ is large.
+For given $s$ and $y$, at most $2\sqrt{3s}+1$ values of $r$ in each case lead to this $y$, as $y$ determines $\lceil\sqrt{s-D-r}\,\rceil$,
+respectively $\lceil\sqrt{t-1-D+e}\,\rceil$. So the number of $n\in[s^2,(s+1)^2)$ with $\sqrt n-a(n)\ge n^{1/3+\varepsilon}$ is at most
+$8\sqrt s$ times the number of $y\in(s,s+3\sqrt s]$ such that $[y,y+y^{1/6+\varepsilon}]$ contains no prime. Summing over $S\le s<2S$,
+and noting that each $y$ occurs for at most $3\sqrt{2S}+1$ values of $s$, we find that the number of such $n$ in $[S^2,4S^2)$ is at most
+$8\sqrt{2S}\,(3\sqrt{2S}+1)\cdot o(S)=o(S^2)$.
+\end{proof}
+
+\begin{remark}
+If all but $o(Y)$ integers $y\le Y$ have a prime in $[y,y+y^\theta]$, the proof gives $\sqrt n-a(n)<n^{1/4+\theta/2+\varepsilon}$ for
+almost all $n$. Jia's theorem \cite{Jia}, with $\theta=1/20$, gives the exponent $11/40$. On the Riemann hypothesis, Selberg's
+theorem \cite{Sel}, that almost all intervals $[y,y+f(y)\log^2y]$ contain a prime if $f(y)\to\infty$, gives
+$\sqrt n-a(n)<n^{1/4}(\log n)^2f(n)$ for almost all $n$; by Theorem~\ref{thm:density}, $n^{1/4}$ cannot be replaced by a smaller power.
+\end{remark}
+
+The proof of Theorem~\ref{thm:density} shows that the mean of $N_D(n)$ is $x^2+o(1)$ for $D\approx x\,n^{1/4}\sqrt{\log n}$. If the
+primes it counts occurred independently, $N_D(n)$ would be approximately Poisson distributed, and $n$ would belong to $E_x$ with
+probability about $1-e^{-x^2}$. For $D=\lambda n^{1/4}\log n$ the same model gives the probability $n^{-\lambda^2+o(1)}$ for
+$a(n)\le\sqrt n-D$, which suggests that the largest values of $(\sqrt n-a(n))/(n^{1/4}\log n)$ are close to $1$.
+
+\begin{conjecture}\label{conj:size}
+\emph{(a)} For every $x>0$ the set $E_x$ has density $1-e^{-x^2}$; that is, $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the
+Rayleigh distribution, with distribution function $1-e^{-x^2}$, as limiting distribution.
+\emph{(b)} $\displaystyle0<\limsup_{n\to\infty}\frac{\sqrt n-a(n)}{n^{1/4}\log n}<\infty$.
 \end{conjecture}
 
-The two statements are equivalent by Corollaries~\ref{cor:index} and~\ref{cor:effective}. We computed $a(n)$ for all $n<2^{24}$
-from \eqref{eq:crit}. The minimum of $a(n)/\sqrt n$ over $2^j\le n<2^{j+1}$ (rounded down) is
+We computed $a(n)$ for all $n<2^{24}$ from \eqref{eq:crit}. The minimum of $a(n)/\sqrt n$ (rounded down) and the maximum of
+$(\sqrt n-a(n))/(n^{1/4}\log n)$ (rounded) over $2^j\le n<2^{j+1}$ are
 \[
+\setlength{\arraycolsep}{3.5pt}
 \begin{array}{c|cccccccccccc}
 j&12&13&14&15&16&17&18&19&20&21&22&23\\ \hline
-\min a(n)/\sqrt n&.347&.347&.373&.441&.497&.536&.589&.631&.656&.710&.743&.761
+\min a(n)/\sqrt n&.347&.347&.373&.441&.497&.536&.589&.631&.656&.710&.743&.761\\
+\max\frac{\sqrt n-a(n)}{n^{1/4}\log n}&.655&.742&.753&.742&.751&.770&.745&.794&.817&.812&.789&.806
 \end{array}
 \]
-attained at $n=8\,469\,236$, $a(n)=2217$, for $j=23$. A heuristic count of the primes $q$ that could violate \eqref{eq:crit} for
-$k=\sqrt n-t$, all of which lie in $(k,m/k]$, suggests that $\sqrt n-a(n)$ is at most of order $n^{1/4}\log n$; the data are
-consistent with this. The same computation confirms Theorem~\ref{thm:gap} for $k\le4092$, Corollary~\ref{cor:index} for $n<2^{24}$,
-and the table of Corollary~\ref{cor:higher}.
+both attained at $n=8\,469\,236$, $a(n)=2217$, for $j=23$. For squares, the maximum of $(t-a(t^2))/\sqrt{t\log t}$ over
+$2^j\le t<2^{j+1}$ is $1.439$, $1.806$, $2.432$, $2.923$, $3.396$, $3.782$ for $j=6,\dots,11$. With Corollary~\ref{cor:formula}
+we also computed $a(n)$ for $10^5$ pseudo-random $n$ in each interval $[2^j,2^{j+1})$ with $j=24,26,\dots,34$, checking in each case
+that $n-M(n)\le2(M(n)+1)(M(n)+2)$. The proportion of $n$ in $E_x$ is
+\[
+\setlength{\arraycolsep}{4pt}
+\begin{array}{l|cccccc}
+x&0.25&0.5&0.75&1&1.5&2\\ \hline
+2^{23}\le n<2^{24}\ \text{(all $n$)}&.061&.224&.441&.650&.912&.988\\
+2^{34}\le n<2^{35}\ \text{($10^5$ values of $n$)}&.058&.219&.428&.635&.898&.983\\
+1-e^{-x^2}&.061&.221&.430&.632&.895&.982
+\end{array}
+\]
+and the mean of $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ is $0.863$ and $0.884$, respectively, while the Rayleigh distribution has mean
+$\sqrt\pi/2=0.886\ldots$. For $j=34$ and each of these $x$, the mean of $N_D(n)$ for $D=\lceil x\,n^{1/4}\sqrt{\log n}\,\rceil$ differs
+from $x^2$ by less than $2\%$. The same computation confirms Theorem~\ref{thm:gap} for $k\le4092$, Corollary~\ref{cor:index},
+Theorem~\ref{thm:near} (at $k=a(n)$ and $k=a(n)-1$), Corollaries~\ref{cor:formula} and~\ref{cor:AB}, Theorem~\ref{thm:family} and
+Lemma~\ref{lem:squares} for $n<2^{24}$, Theorem~\ref{thm:near} for all $k$ and $n\le20\,000$, Lemmas~\ref{lem:small}
+and~\ref{lem:large} for $m\le2000$, and the table of Corollary~\ref{cor:higher}.
 
 \section{Formal verification}\label{sec:formal}
 
-Most of Sections~1--6 has been formalized in Lean~4 with Mathlib (version~4.36.0); Section~\ref{sec:index} has not. The Lean code,
-and the programs and the script mentioned in Sections~4 and~\ref{sec:index}, are available at
-\url{https://github.com/xZinio/kellner-bernoulli}; the version described here is tagged \texttt{v3}. Table~\ref{tab:formal} lists
-what the formal proofs cover.
+Most of Sections~1--6, and the elementary results of Sections~\ref{sec:index} and~\ref{sec:size}, have been formalized in Lean~4 with
+Mathlib (version~4.36.0); Theorem~\ref{thm:explicit}, Corollary~\ref{cor:effective} and the results of Section~\ref{sec:size} that use
+analytic number theory have not. The Lean code, and the programs and scripts mentioned in Sections~4, \ref{sec:index}
+and~\ref{sec:size}, are available at \url{https://github.com/xZinio/kellner-bernoulli}. Table~\ref{tab:formal} lists what the formal
+proofs cover.
 
 The estimate \eqref{eq:RS} is not available in Mathlib, and we have not formalized it. It enters the formal proofs as an explicit
 hypothesis \lean{ThetaBound}, namely $|\vartheta(y)-y|\le y/(40\log y)$ for all real $y\ge4\cdot10^6$, and not as an axiom; Lean checks
@@ -446,13 +819,16 @@ $9973\le s<4\cdot10^6$ sixteen primes in an interval $(s,s+U]$ with $U^2<4(s+U)$
 five of them good. Lemmas~\ref{lem:one} and~\ref{lem:bad} and Proposition~\ref{prop:den} are formalized as stated (with the
 denominator of a polynomial defined as above). The statement \lean{oeis_A195441} has the same definition and the same conclusion as
 the statement \lean{OeisA195441.conjecture} of the \lean{formal-conjectures} project, but it carries the hypothesis \lean{ThetaBound};
-so it does not settle that formal statement unconditionally.
+so it does not settle that formal statement unconditionally. In Sections~\ref{sec:index} and~\ref{sec:size} the formal statements are
+about the coefficients of the iterated derivatives of \lean{Polynomial.bernoulli}, and about $a(n)$ defined as the least $k\ge1$ for
+which they are integers (\lean{integralIndex}); the nesting $\Sb_k\subset\Sb_{k+1}$ is proved, not assumed. These results need neither
+\lean{ThetaBound} nor any computation.
 
 \begin{table}[ht]
 \small
 \caption{What is formally verified. ``Hyp.'': proved assuming \lean{ThetaBound}; for Theorem~\ref{thm:main} also without it for
-$n<1.6\cdot10^{13}$. ``Comp.'': established by the programs of Sections~4 and~\ref{sec:index} and the Remark in Section~6 only.
-``Paper'': proved in the paper only, and checked by a program for $k\le4092$ and $n<2^{24}$.}\label{tab:formal}
+$n<1.6\cdot10^{13}$. ``Comp.'': established by the programs of Sections~4, \ref{sec:index} and~\ref{sec:size} and the Remark in Section~6 only.
+``Paper'': proved in the paper only.}\label{tab:formal}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{9.3cm}l@{}}
 Result & Lean declarations & Status\\ \hline
 Lemmas \ref{lem:one}, \ref{lem:bad} & \lean{bad_imp}, \lean{div_pred_le}, \lean{card_bad_mul_lt} & proved\\
@@ -465,8 +841,14 @@ Corollary \ref{cor:R} & \lean{bernoulli_sub_den_eq_radical_iff}, \lean{oeis_A195
 Corollary \ref{cor:higher}, sets $\Sb_2$, $\Sb_3$ & \lean{bernoulli_iterate_derivative_two}, \lean{bernoulli_iterate_derivative_three} & hyp.\\
 Corollary \ref{cor:higher}, table for $4\le k\le24$ & --- & comp.\\
 Corollaries \ref{cor:K17}, \ref{cor:alek} & \lean{kellner2017}, \lean{alekseyev} & hyp.\\
-Theorem \ref{thm:gap}, Corollary \ref{cor:index} & --- & paper\\
+Theorem \ref{thm:gap} & \lean{integralIndex_gap} & proved\\
+Corollary \ref{cor:index} & \lean{integralIndex_le_sqrt}, \lean{integralIndex_sq_sub_one}, \lean{integralIndex_least}, \lean{intCoeffs_of_le_sq_add}, \lean{intCoeffs_sq_add_iff} & proved\\
 Theorem \ref{thm:explicit}, Corollary \ref{cor:effective} & --- & comp.\\
+Lemmas \ref{lem:small}, \ref{lem:large}, Theorem \ref{thm:near} & \lean{witness_small}, \lean{witness_large_iff}, \lean{intCoeffs_near_iff} & proved\\
+Corollary \ref{cor:formula} & \lean{maxRem_lt_integralIndex}, \lean{integralIndex_eq_maxRem} & proved\\
+Corollary \ref{cor:AB}, Theorem \ref{thm:family}, Lemma \ref{lem:squares} & \lean{le_integralIndex_of_mul}, \lean{integralIndex_family}, \lean{intCoeffs_sq_iff} & proved\\
+Theorems \ref{thm:asymp}, \ref{thm:squares}, \ref{thm:density}, \ref{thm:almostall} & --- & paper\\
+Data of Section \ref{sec:size} & --- & comp.\\
 \end{tabular}
 \end{table}
 
@@ -474,18 +856,29 @@ Theorem \ref{thm:explicit}, Corollary \ref{cor:effective} & --- & comp.\\
 This work was carried out with very heavy assistance of a large language model (Claude), which was used for the proof, the
 computations, the Lean formalization and the writing. In particular, the two programs mentioned in Section~4 were written separately
 but with the same assistance, so they are not independent in authorship. Section~\ref{sec:index}, the extension of the tables to
-$k\le24$ and the reduction of the computation of Section~4 to $s<678\,407$ were added in a later revision, with the same assistance.
+$k\le24$ and the reduction of the computation of Section~4 to $s<678\,407$ were added in a later revision, and
+Section~\ref{sec:size}, which proves the conjecture $a(n)\sim\sqrt n$ of that revision, in a further one, with the same assistance.
 The paper has not yet been refereed by a journal.
 
 \begin{thebibliography}{99}
 \bibitem{B17} O. Bordell\`es, \emph{On a conjecture of B. C. Kellner}, preprint (2017), arXiv:1705.06128.
+\bibitem{Bo} O. Bordell\`es, \emph{Arithmetic Tales}, Universitext, Springer, London, 2012.
 \bibitem{BLMS} O. Bordell\`es, F. Luca, P. Moree, I. E. Shparlinski, \emph{Denominators of Bernoulli polynomials}, Mathematika 64 (2018), 519--541.
 \bibitem{BKLNW} S. Broadbent, H. Kadiri, A. Lumley, N. Ng, K. Wilk, \emph{Sharper bounds for the Chebyshev function $\theta(x)$}, Math. Comp. 90 (2021), 2281--2315; arXiv:2002.11068.
 \bibitem{D18} P. Dusart, \emph{Explicit estimates of some functions over primes}, Ramanujan J. 45 (2018), 227--251.
+\bibitem{GR} A. Granville, O. Ramar\'e, \emph{Explicit bounds on exponential sums and the scarcity of squarefree binomial coefficients},
+Mathematika 43 (1996), 73--107.
+\bibitem{HR} H. Halberstam, H.-E. Richert, \emph{Sieve Methods}, Academic Press, London, 1974.
+\bibitem{Hux} M. N. Huxley, \emph{On the difference between consecutive primes}, Invent. Math. 15 (1972), 164--170.
+\bibitem{Jia} C. Jia, \emph{Almost all short intervals containing prime numbers}, Acta Arith. 76 (1996), 21--84.
 \bibitem{K17} B. C. Kellner, \emph{On a product of certain primes}, J. Number Theory 179 (2017), 126--141; arXiv:1705.04303.
 \bibitem{K24} B. C. Kellner, \emph{On the finiteness of Bernoulli polynomials whose derivative has only integral coefficients}, J. Integer Seq. 27 (2024), Article 24.2.8; arXiv:2310.01325.
 \bibitem{KS} B. C. Kellner, J. Sondow, \emph{Power-sum denominators}, Amer. Math. Monthly 124 (2017), 695--709; arXiv:1705.03857.
+\bibitem{MV} H. L. Montgomery, R. C. Vaughan, \emph{The large sieve}, Mathematika 20 (1973), 119--134.
 \bibitem{OEIS} The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org}; entry A094960, comments of M. Alekseyev (June 4, 2012 and February 16, 2021).
 \bibitem{RS} J. B. Rosser, L. Schoenfeld, \emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$}, Math. Comp. 29 (1975), 243--269.
+\bibitem{Sel} A. Selberg, \emph{On the normal density of primes in small intervals, and the difference between consecutive primes},
+Arch. Math. Naturvid. 47 (1943), 87--105.
+\bibitem{V} J. D. Vaaler, \emph{Some extremal functions in Fourier analysis}, Bull. Amer. Math. Soc. (N.S.) 12 (1985), 183--216.
 \end{thebibliography}
 \end{document}

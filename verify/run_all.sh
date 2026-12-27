@@ -15,6 +15,7 @@ trap 'rm -rf "$W"' EXIT
 g++ -O2 -o "$W/finite" finite.cpp
 g++ -O2 -o "$W/kappa" kappa.cpp
 g++ -O2 -o "$W/index" index.cpp
+g++ -O2 -o "$W/sample" sample.cpp
 
 echo "== Lemmas 7 and 8 (numerical test)"
 python3 -I lemma_check.py
@@ -47,10 +48,15 @@ echo "== all k <= 24, m < 1500^2 (table in Corollary 4)"
 cat "$W/kappa.out"
 python3 -I check.py kappa "$W/kappa.out"
 
-echo "== the integral index a(n), n < 2^24: Theorem 10, Corollary 11, table of Corollary 4, data for Conjecture 14"
+echo "== the integral index a(n), n < 2^24: Sections 7 and 8, table of Corollary 4"
 time "$W/index" 16777215 > "$W/index.out"
 cat "$W/index.out"
 python3 -I check.py index "$W/index.out"
+
+echo "== a(n) for 10^5 random n in [2^j, 2^(j+1)), j = 24, 26, ..., 34 (Corollary 17, Theorem 23, Conjecture 25)"
+time "$W/sample" 24 34 100000 1 > "$W/sample.out"
+cat "$W/sample.out"
+python3 -I check.py sample "$W/sample.out"
 
 echo "== exact Bernoulli numbers, n <= 5100"
 python3 -I direct_bernoulli.py 5100

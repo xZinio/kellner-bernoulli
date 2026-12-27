@@ -10,3 +10,4 @@ import KellnerBernoulli.SmallCases
 import KellnerBernoulli.Main
 import KellnerBernoulli.Corollaries
 import KellnerBernoulli.Denominators
+import KellnerBernoulli.Index
