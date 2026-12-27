@@ -1,4 +1,4 @@
-// The distribution of sqrt(n) - a(n) for large n (Section 8, Theorem 23 and Conjecture 25).
+// The distribution of sqrt(n) - a(n) for large n (Section 8, Theorem 23 and Conjecture 26).
 // By Corollary 17, a(n) = M(n) + 1, where
 //   M(n) = max{ n mod c : c >= 2, c(c-1) <= n, floor(n/c) + 1 is prime }   (max of {} = 0),
 // whenever n - M(n) <= 2(M(n)+1)(M(n)+2).  The program checks this condition for every n it uses and fails otherwise.

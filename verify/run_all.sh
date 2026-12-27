@@ -53,7 +53,7 @@ time "$W/index" 16777215 > "$W/index.out"
 cat "$W/index.out"
 python3 -I check.py index "$W/index.out"
 
-echo "== a(n) for 10^5 random n in [2^j, 2^(j+1)), j = 24, 26, ..., 34 (Corollary 17, Theorem 23, Conjecture 25)"
+echo "== a(n) for 10^5 random n in [2^j, 2^(j+1)), j = 24, 26, ..., 34 (Corollary 17, Theorem 23, Conjecture 26)"
 time "$W/sample" 24 34 100000 1 > "$W/sample.out"
 cat "$W/sample.out"
 python3 -I check.py sample "$W/sample.out"

@@ -13,13 +13,16 @@
 //     Theorem 16    for n <= 20000 (n <= 1000 without the bound on c) and all k with m <= 2k(k+1), and for all n <= N at k = a(n) and k = a(n) - 1;
 //     Corollary 17  a(n) >= M(n) + 1 for all n <= N, with equality whenever n - M(n) <= 2(M(n)+1)(M(n)+2), where
 //                   M(n) = max{n mod c : c >= 2, c(c-1) <= n, floor(n/c)+1 prime};
-//     Corollary 18  a(AB-1) >= A for every prime B and 1 <= A <= B with AB - 1 <= N;
+//     Corollary 18  a(AB-1) >= A for every prime B and 1 <= A <= B with AB - 1 <= N, and a(n) = ceil(sqrt(n+2)) - 1
+//                   iff n+1 or n+2 is the square of a prime p, or n+1 = p(p-1) or p(p-2);
 //     Theorem 19    for every n = t^2 - d^2 - 1 <= N with d >= 2, t >= 3d^2;
+//     Theorem 25    a(n) > floor(sqrt n) - D iff n = p(p-delta) - t (p prime, delta >= 0, t >= 1, t + ceil(delta/2) <= D+1),
+//                   for D <= 62 and ((D+1)(D+3))^2 <= n <= N, and for D <= 1 and all n <= N;
 //     Lemma 21      a(t^2) = t - D*(t) for every t with t^2 <= N to which it applies;
 //   and prints, for k <= 24, |S_k|, max S_k and #{n : a(n) = k} (these equal the values for all n once N > max S_24),
 //   min a(n)/sqrt(n) and max (sqrt(n) - a(n))/(n^(1/4) log n) over the dyadic blocks [2^j, 2^(j+1)) contained in [1, N],
 //   the records of D*(t)/sqrt(t log t), and the distribution of (sqrt(n) - a(n))/(n^(1/4) sqrt(log n)) on the last
-//   dyadic block (Conjecture 25).
+//   dyadic block (Conjecture 26).
 // Exits with status 1 if a check fails.  Integer arithmetic only.
 #include <cstdio>
 #include <cstdlib>
@@ -123,6 +126,36 @@ int main(int argc,char**argv){
   { ll tests=0;
     for(int B: pr){ if(B>N+1) break; for(ll A=1;A<=B && A*B-1<=N;A++){ tests++; if(a[A*B-1]<A) fail("Corollary 18", A, B); } }
     printf("Corollary 18: a(AB-1) >= A for all primes B and 1 <= A <= B with AB-1 <= %lld (%lld pairs)\n", N, tests); }
+  // Corollary 18, second part: a(n) = ceil(sqrt(n+2)) - 1 iff n+1 or n+2 is the square of a prime p, or n+1 = p(p-1) or p(p-2)
+  { ll cnt=0;
+    for(ll n=1;n<=N;n++){ ll r=isqrt(n+2), ub=(r*r==n+2)? r-1 : r; bool mx=(a[n]==ub), f=false;
+      ll t=isqrt(n+1); if(t*t==n+1 && !comp[t]) f=true;
+      t=isqrt(n+2); if(t*t==n+2 && !comp[t]) f=true;
+      for(ll p=isqrt(n+1); p<=isqrt(n+1)+3; p++) if(p>=2 && !comp[p] && (p*(p-1)==n+1 || p*(p-2)==n+1)) f=true;
+      if(mx!=f) fail("Corollary 18: a(n) = ceil(sqrt(n+2))-1 iff n has one of the four forms", n, a[n]);
+      if(mx) cnt++; }
+    printf("Corollary 18: a(n) = ceil(sqrt(n+2))-1 iff n+1 or n+2 is the square of a prime p, or n+1 = p(p-1) or n+1 = p(p-2), for all n <= %lld (%lld such n)\n", N, cnt); }
+  // Theorem 25: for n >= ((D+1)(D+3))^2, a(n) > floor(sqrt n) - D iff n = p(p-delta) - t with p prime, delta >= 0,
+  // t >= 1, t + ceil(delta/2) <= D+1.  r[n] = min(t + ceil(delta/2)) over these representations (capped), and
+  // a(n) > floor(sqrt n) - D iff g(n) = floor(sqrt n) + 1 - a(n) <= D.  Checked for D <= 62, and for D <= 1 for all n.
+  { const int R=63; vector<unsigned char> r(N+1,255);
+    for(size_t i=0;i<pr.size();i++){ ll p=pr[i]; if(p*(p-2*R)-R-1>N) break;
+      for(ll d=0; d<=2*R && d<p; d++) for(ll t=1; t+(d+1)/2<=R+1; t++){ ll n=p*(p-d)-t;
+        if(n>=1 && n<=N){ int v=(int)(t+(d+1)/2); if(v<r[n]) r[n]=(unsigned char)v; } } }
+    const int DS[6]={0,1,2,5,10,20}; ll cnt[6]={0,0,0,0,0,0}, last35=-1, n35=(ll)(36*38)*(36*38);
+    for(ll n=1;n<=N;n++){ ll s=isqrt(n), g=s+1-a[n], rv=r[n];
+      if(g<0) fail("Theorem 25: a(n) > floor(sqrt n) + 1", n, a[n]);
+      int Dm=1; while(Dm<62 && (ll)(Dm+2)*(Dm+4)*(ll)(Dm+2)*(Dm+4)<=n) Dm++;
+      if(min(g,(ll)Dm+1)!=min(rv-1,(ll)Dm+1)) fail("Theorem 25: the characterization fails", n, g);
+      for(int i=0;i<6;i++) if(g<=DS[i]) cnt[i]++;
+      if(n<n35 && ((g<=35)!=(rv<=36))) last35=n; }
+    ll ps=upper_bound(pr.begin(),pr.end(),(int)isqrt(N))-pr.begin();
+    printf("Theorem 25: a(n) > floor(sqrt n) - D iff n = p(p-delta) - t with t >= 1, t + ceil(delta/2) <= D+1, for all D <= 62 "
+           "and (D+1)^2(D+3)^2 <= n <= %lld, and for D <= 1 and all n <= %lld\n", N, N);
+    printf("Theorem 25: #{n <= %lld : a(n) > floor(sqrt n) - D} for D = 0, 1, 2, 5, 10, 20:", N);
+    for(int i=0;i<6;i++) printf(" %lld", cnt[i]);
+    printf("; (D+1)^2 pi(sqrt N):"); for(int i=0;i<6;i++) printf(" %lld", (ll)(DS[i]+1)*(DS[i]+1)*ps);
+    printf("\nTheorem 25: for D = 35 the largest n < (D+1)^2(D+3)^2 for which the characterization fails is %lld\n", last35); }
   // Theorem 19
   { ll comps=0, primes=0;
     for(ll d=2;;d++){ ll t=3*d*d; if(t*t-d*d-1>N) break;

@@ -8,6 +8,7 @@
 #   python3 check.py index OUT                         output of `index 16777215`
 #   python3 check.py sample OUT                        output of `sample 24 34 100000 1`
 import re, sys
+from math import isqrt
 
 # Theorem 1: the n >= 1 with D_n^+ = 1, and b_1, ..., b_24
 EXCEPTIONS = [1, 2, 4, 6, 10, 11, 12, 15, 16, 28, 29, 30, 35, 36, 58, 59, 60, 69, 70, 78, 79, 80, 174,
@@ -29,7 +30,7 @@ BLOCKS = {12: (347, 4775, 24), 13: (347, 13900, 41), 14: (373, 20116, 53), 15: (
 # Section 7: Theorem 10 is checked for all k <= K10, Corollary 11 for n <= N11 (at the primes p with p^2 - 1 <= N11),
 # its last two statements for k <= K11
 K10, N11, P11, K11 = 4092, 16777215, 564, (4093, 4095)
-# Section 8, Conjecture 25: j -> (max (sqrt(n) - a(n))/(n^(1/4) log n) to 3 places, n, a(n)) on the block [2^j, 2^(j+1))
+# Section 8, Conjecture 26: j -> (max (sqrt(n) - a(n))/(n^(1/4) log n) to 3 places, n, a(n)) on the block [2^j, 2^(j+1))
 BLOCKS2 = {10: ('0.666', 2024, 11), 11: ('0.702', 2952, 13), 12: ('0.655', 8083, 34), 13: ('0.742', 13900, 41),
            14: ('0.753', 20116, 53), 15: ('0.742', 38830, 87), 16: ('0.751', 102448, 165), 17: ('0.770', 156031, 212),
            18: ('0.745', 262699, 302), 19: ('0.794', 770418, 559), 20: ('0.817', 1249093, 734),
@@ -41,7 +42,11 @@ SQUARES = {6: ('1.439', 123, 88), 7: ('1.806', 237, 172), 8: ('2.432', 435, 310)
 CASES = {'lemmas': (12240, 403988525), 'thm16': 232208577, 'cor17': 16754442, 'cor18': 12202677, 'thm19': (82493, 12287),
          'lem21': 3959}
 COR17 = 1802378
-# Section 8, the table after Conjecture 25: the proportion of n with X_n = (sqrt(n) - a(n))/(n^(1/4) sqrt(log n)) < x,
+# Section 8, Theorem 25: #{n <= N11 : a(n) > floor(sqrt n) - D} for D in THM25_D, and the largest n < (D+1)^2(D+3)^2
+# for which the characterization fails when D = 35
+THM25_D = (0, 1, 2, 5, 10, 20)
+THM25 = ((564, 2254, 5069, 20012, 66277, 236147), 1575019)
+# Section 8, the table after Conjecture 26: the proportion of n with X_n = (sqrt(n) - a(n))/(n^(1/4) sqrt(log n)) < x,
 # for all n in [2^23, 2^24) (from `index`) and for 10^5 values of n in [2^34, 2^35) (from `sample`), and the mean of X_n
 XS = ['0.25', '0.50', '0.75', '1.00', '1.50', '2.00']
 DIST = {23: (['.061', '.224', '.441', '.650', '.912', '.988'], '0.863'),
@@ -128,6 +133,32 @@ def kappa(outfile):
     print('table of Corollary 4 (k <= 24): OK')
 
 
+def primepi(x):
+    """The number of primes <= x, by a sieve."""
+    if x < 2:
+        return 0
+    comp = bytearray(x + 1)
+    for p in range(2, isqrt(x) + 1):
+        if not comp[p]:
+            comp[p * p::p] = b'\x01' * len(range(p * p, x + 1, p))
+    return sum(1 for p in range(2, x + 1) if not comp[p])
+
+
+def extremal(N):
+    """The number of n <= N of the four forms of Corollary 18, that is, with a(n) = ceil(sqrt(n+2)) - 1."""
+    L = isqrt(N + 2) + 3
+    comp = bytearray(L + 1)
+    S = set()
+    for p in range(2, L + 1):
+        if comp[p]:
+            continue
+        comp[p * p::p] = b'\x01' * len(range(p * p, L + 1, p))
+        for v in (p * p - 1, p * p - 2, p * (p - 1) - 1, p * (p - 2) - 1):
+            if 1 <= v <= N:
+                S.add(v)
+    return len(S)
+
+
 def index(outfile):
     text = open(outfile).read()
     if 'CHECK FAILED' in text:
@@ -164,6 +195,18 @@ def index(outfile):
          % (N11, CASES['cor17'], COR17, N11), 'Corollary 17'),
         (r'Corollary 18: a\(AB-1\) >= A for all primes B and 1 <= A <= B with AB-1 <= %d \(%d pairs\)'
          % (N11, CASES['cor18']), 'Corollary 18'),
+        (r'Corollary 18: a\(n\) = ceil\(sqrt\(n\+2\)\)-1 iff n\+1 or n\+2 is the square of a prime p, or '
+         r'n\+1 = p\(p-1\) or n\+1 = p\(p-2\), for all n <= %d \(%d such n\)' % (N11, extremal(N11)),
+         'Corollary 18, the n with a(n) = ceil(sqrt(n+2))-1'),
+        (r'Theorem 25: a\(n\) > floor\(sqrt n\) - D iff n = p\(p-delta\) - t with t >= 1, t \+ ceil\(delta/2\) <= D\+1, '
+         r'for all D <= 62 and \(D\+1\)\^2\(D\+3\)\^2 <= n <= %d, and for D <= 1 and all n <= %d' % (N11, N11),
+         'Theorem 25'),
+        (r'Theorem 25: #\{n <= %d : a\(n\) > floor\(sqrt n\) - D\} for D = 0, 1, 2, 5, 10, 20: %s; '
+         r'\(D\+1\)\^2 pi\(sqrt N\): %s' % (N11, ' '.join(map(str, THM25[0])),
+                                         ' '.join(str((d + 1) ** 2 * primepi(isqrt(N11))) for d in THM25_D)),
+         'Theorem 25, the counts'),
+        (r'Theorem 25: for D = 35 the largest n < \(D\+1\)\^2\(D\+3\)\^2 for which the characterization fails is %d'
+         % THM25[1], 'Theorem 25, the bound for n'),
         (r'Theorem 19: a\(t\^2-d\^2-1\) <= t-2d\+1 if t\+d is composite \(%d cases\) and >= t-d if t\+d is prime '
          r'\(%d cases\), d >= 2, t >= 3d\^2, t\^2-d\^2-1 <= %d' % (CASES['thm19'] + (N11,)), 'Theorem 19'),
         (r'Lemma 21: a\(t\^2\) = t - D\*\(t\) for the %d values of t with t\^2 <= %d to which it applies'
@@ -174,7 +217,7 @@ def index(outfile):
     for j, (r, n, a) in BLOCKS2.items():
         if not re.search(r'^block \[%d,%d\]: max \(sqrt\(n\)-a\(n\)\)/\(n\^\(1/4\) log n\) = %s at n = %d, a\(n\) = %d$'
                          % (2 ** j, 2 ** (j + 1) - 1, re.escape(r), n, a), text, re.M):
-            fail('index: block %d, Conjecture 25' % j)
+            fail('index: block %d, Conjecture 26' % j)
     for j, (r, t, a) in SQUARES.items():
         if not re.search(r'^t in \[%d,%d\]: max \(t - a\(t\^2\)\)/sqrt\(t log t\) = %s at t = %d, a\(t\^2\) = %d$'
                          % (2 ** j, 2 ** (j + 1) - 1, re.escape(r), t, a), text, re.M):
@@ -189,7 +232,7 @@ def index(outfile):
             or '%.3f' % float(m.group(1)) != DIST[23][1]):
         fail('index: distribution on [2^23, 2^24) differs from the table')
     print('Theorem 10 (k <= %d), Corollary 11 (n <= %d), the table of Corollary 4 from a(n), Lemmas 14 and 15, '
-          'Theorems 16 and 19, Corollaries 17 and 18, Lemma 21, the data of Section 8: OK' % (K10, N11))
+          'Theorems 16, 19 and 25, Corollaries 17 and 18, Lemma 21, the data of Section 8: OK' % (K10, N11))
 
 
 def sample(outfile):

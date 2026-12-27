@@ -1,4 +1,5 @@
 import KellnerBernoulli.Criterion
+import KellnerBernoulli.SmallCases
 
 /-!
 # The integral index (Sections 7 and 8 of the paper)
@@ -11,9 +12,12 @@ import KellnerBernoulli.Criterion
 * `integralIndex_le_sqrt`, `integralIndex_sq_sub_one`, `integralIndex_least`, `intCoeffs_of_le_sq_add`,
   `intCoeffs_sq_add_iff`: Corollary 11 (note `⌈√(n+2)⌉ - 1 = ⌊√(n+1)⌋`);
 * `maxRem n` is `M(n)`, and `maxRem_lt_integralIndex`, `integralIndex_eq_maxRem`: Corollary 17;
-* `le_integralIndex_of_mul`: Corollary 18;
+* `le_integralIndex_of_mul`, `integralIndex_eq_sqrt_iff`, `sqrt_le_integralIndex_iff`,
+  `integralIndex_sq_sub_one_of_not_prime`: Corollary 18;
 * `intCoeffs_family`, `integralIndex_family`: Theorem 19;
-* `intCoeffs_sq_iff`: Lemma 21.
+* `intCoeffs_sq_iff`: Lemma 21;
+* `integralIndex_top_iff`: Theorem 25, first statement (for `n ≥ (D+1)²(D+3)²`, `a(n) > ⌊√n⌋ - D` iff
+  `n = p(p - δ) - t` with `p` prime, `t ≥ 1` and `t + ⌈δ/2⌉ ≤ D + 1`).
 -/
 
 namespace KellnerBernoulli
@@ -496,6 +500,362 @@ theorem integralIndex_least {k q : ℕ} (hk : 1 ≤ k) (hq : q.Prime) (hkq : k �
       (intCoeffs_of_le_gap (k := k - 1) (p := q) (by omega) (fun r hr hkr => hmin r hr (by omega))
         (by rw [Nat.sub_add_cancel (by omega : 1 ≤ k)]; omega))
     omega
+
+/-- The kernel-checked tables of `SmallCases.lean`, without any hypothesis: for `1 ≤ k ≤ n ≤ 2016`,
+`B_n^{(k)}(x) ∈ ℤ[x]` iff `n ∈ S`. -/
+theorem intCoeffs_iff_of_table {k n : ℕ} {S : List ℕ} (hk1 : 1 ≤ k) (htab : derivTable k S 2016 = true)
+    (hkn : k ≤ n) (hn : n ≤ 2016) : IntCoeffs (derivative^[k] (bernoulli n)) ↔ n ∈ S := by
+  rw [intCoeffs_iterate_derivative_iff' n k hk1 hkn]
+  have ht := List.all_eq_true.mp htab n (List.mem_range'.mpr ⟨n - k, by omega, by omega⟩)
+  rw [beq_iff_eq, Bool.eq_iff_iff, critB_iff (by omega), List.contains_iff_mem] at ht
+  exact ht
+
+/-- `a(p² - 2) ≥ p - 1` for every prime `p`: `p` is a witness, with `c = p`. -/
+theorem le_integralIndex_sq_sub_two {p : ℕ} (hp : p.Prime) : p - 1 ≤ integralIndex (p * p - 2) := by
+  have hp2 := hp.two_le
+  rcases Nat.lt_or_ge p 3 with hp3 | hp3
+  · have := one_le_integralIndex (p * p - 2); omega
+  obtain ⟨q, rfl⟩ : ∃ q, p = q + 3 := ⟨p - 3, by omega⟩
+  have r : (q + 3) * (q + 3) = q * q + 6 * q + 9 := by ring
+  by_contra hlt
+  have hle : integralIndex ((q + 3) * (q + 3) - 2) ≤ q + 1 := by omega
+  have hint := (integralIndex_le_iff (by omega)).mp hle
+  rw [intCoeffs_iff_no_witness (by omega) (by omega)] at hint
+  apply hint (q + 3) hp
+  rw [witness_large_iff hp (by omega) (by omega)]
+  exact ⟨q + 3, by omega, by omega⟩
+
+/-- Corollary 18, second part: for `n ≥ 1`, `a(n) = ⌈√(n+2)⌉ - 1 = ⌊√(n+1)⌋` iff `n + 1` or `n + 2` is the
+square of a prime `p`, or `n + 1 = p (p - 1)` or `n + 1 = p (p - 2)` with `p` prime. -/
+theorem integralIndex_eq_sqrt_iff {n : ℕ} (hn : 1 ≤ n) :
+    integralIndex n = Nat.sqrt (n + 1) ↔
+      ∃ p, p.Prime ∧ (n + 1 = p * p ∨ n + 2 = p * p ∨ n + 1 = p * (p - 1) ∨ n + 1 = p * (p - 2)) := by
+  constructor
+  · intro h
+    rcases Nat.lt_or_ge n 15 with hsmall | hbig
+    · -- `n ≤ 14`: by the tables for `k = 1, 2`
+      have t1 : ∀ m, 1 ≤ m → m ≤ 2016 → m ∈ S1 → integralIndex m ≤ 1 := fun m h1 h2 hm =>
+        (integralIndex_le_iff le_rfl).mpr ((intCoeffs_iff_of_table le_rfl derivTable1 h1 h2).mpr hm)
+      have t2 : ∀ m, 2 ≤ m → m ≤ 2016 → m ∈ S2 → integralIndex m ≤ 2 := fun m h1 h2 hm =>
+        (integralIndex_le_iff (by norm_num)).mpr
+          ((intCoeffs_iff_of_table (by norm_num) derivTable2 h1 h2).mpr hm)
+      have sq : ∀ m q, q * q ≤ m → m < (q + 1) * (q + 1) → Nat.sqrt m = q := fun m q h1 h2 =>
+        (Nat.eq_sqrt.mpr ⟨h1, h2⟩).symm
+      interval_cases n
+      · exact ⟨2, Nat.prime_two, by norm_num⟩
+      · exact ⟨2, Nat.prime_two, by norm_num⟩
+      · exact ⟨2, Nat.prime_two, by norm_num⟩
+      · rw [sq 5 2 (by norm_num) (by norm_num)] at h
+        have := t1 4 (by norm_num) (by norm_num) (by decide); omega
+      · exact ⟨3, Nat.prime_three, by norm_num⟩
+      · rw [sq 7 2 (by norm_num) (by norm_num)] at h
+        have := t1 6 (by norm_num) (by norm_num) (by decide); omega
+      · exact ⟨3, Nat.prime_three, by norm_num⟩
+      · exact ⟨3, Nat.prime_three, by norm_num⟩
+      · rw [sq 10 3 (by norm_num) (by norm_num)] at h
+        have := t2 9 (by norm_num) (by norm_num) (by decide); omega
+      · rw [sq 11 3 (by norm_num) (by norm_num)] at h
+        have := t2 10 (by norm_num) (by norm_num) (by decide); omega
+      · rw [sq 12 3 (by norm_num) (by norm_num)] at h
+        have := t2 11 (by norm_num) (by norm_num) (by decide); omega
+      · rw [sq 13 3 (by norm_num) (by norm_num)] at h
+        have := t2 12 (by norm_num) (by norm_num) (by decide); omega
+      · rw [sq 14 3 (by norm_num) (by norm_num)] at h
+        have := t2 13 (by norm_num) (by norm_num) (by decide); omega
+      · exact ⟨5, by norm_num, by norm_num⟩
+    · -- `n ≥ 15`: Theorem 16 with `k = K - 1`, `K = ⌊√(n+1)⌋ ≥ 4`
+      have hK1 : Nat.sqrt (n + 1) * Nat.sqrt (n + 1) ≤ n + 1 := Nat.sqrt_le (n + 1)
+      have hK2 : n + 1 < (Nat.sqrt (n + 1) + 1) * (Nat.sqrt (n + 1) + 1) := Nat.lt_succ_sqrt (n + 1)
+      obtain ⟨k, hk⟩ : ∃ k, Nat.sqrt (n + 1) = k + 1 := ⟨Nat.sqrt (n + 1) - 1, by
+        have : 1 ≤ Nat.sqrt (n + 1) := by
+          by_contra h0
+          have h00 : Nat.sqrt (n + 1) = 0 := by omega
+          rw [h00] at hK2; omega
+        omega⟩
+      rw [hk] at h hK1 hK2
+      have r1 : (k + 1) * (k + 1) = k * k + 2 * k + 1 := by ring
+      have r2 : (k + 1 + 1) * (k + 1 + 1) = k * k + 4 * k + 4 := by ring
+      have hk3 : 3 ≤ k := by
+        by_contra hc
+        have : (k + 1 + 1) * (k + 1 + 1) ≤ 4 * 4 := Nat.mul_le_mul (by omega) (by omega)
+        omega
+      have hnot : ¬ IntCoeffs (derivative^[k] (bernoulli n)) := by
+        intro hint
+        have := (integralIndex_le_iff (by omega)).mpr hint
+        omega
+      have hkn : k ≤ n := by omega
+      have hm : n - k + 1 ≤ 2 * k * (k + 1) := by
+        have : 3 * k ≤ k * k := Nat.mul_le_mul_right k hk3
+        have : 2 * k * (k + 1) = 2 * (k * k) + 2 * k := by ring
+        omega
+      rw [intCoeffs_near_iff (by omega) hkn hm] at hnot
+      push Not at hnot
+      obtain ⟨c, p, hp, hpm, h1, h2⟩ := hnot
+      have hpm' : n + 1 < p * p + k := by omega
+      have h2' : c * p + k ≤ n + c := by omega
+      have hc1 : k + 1 ≤ c := by
+        by_contra hc
+        omega
+      have hp1 : k + 1 ≤ p := by
+        by_contra hc
+        have : p * p ≤ k * k := Nat.mul_le_mul (by omega) (by omega)
+        omega
+      have hp3 : p ≤ k + 3 := by
+        by_contra hc
+        have e1 : c * (k + 4) ≤ c * p := Nat.mul_le_mul_left c (by omega)
+        have e2 : (k + 1) * k ≤ c * k := Nat.mul_le_mul_right k hc1
+        have s1 : c * (k + 4) = c * k + 4 * c := by ring
+        have s2 : (k + 1) * k = k * k + k := by ring
+        omega
+      have hc2 : c ≤ k + 2 := by
+        by_contra hc
+        have e2 : (k + 3) * k ≤ c * k := Nat.mul_le_mul_right k (by omega)
+        have s2 : (k + 3) * k = k * k + 3 * k := by ring
+        rcases Nat.lt_or_ge p (k + 2) with hp2 | hp2
+        · have hpk : p = k + 1 := by omega
+          subst hpk
+          have s1 : c * (k + 1) = c * k + c := by ring
+          omega
+        · have e1 : c * (k + 2) ≤ c * p := Nat.mul_le_mul_left c hp2
+          have s1 : c * (k + 2) = c * k + 2 * c := by ring
+          omega
+      refine ⟨p, hp, ?_⟩
+      rcases (show c = k + 1 ∨ c = k + 2 by omega) with hc | hc <;>
+        rcases (show p = k + 1 ∨ p = k + 2 ∨ p = k + 3 by omega) with hq | hq | hq <;>
+        subst hc hq
+      · left; omega
+      · right; right; left
+        have s : (k + 2) * (k + 2 - 1) = (k + 1) * (k + 2) := by
+          rw [show k + 2 - 1 = k + 1 by omega, Nat.mul_comm]
+        rw [s]; omega
+      · right; right; right
+        have s : (k + 3) * (k + 3 - 2) = (k + 1) * (k + 3) := by
+          rw [show k + 3 - 2 = k + 1 by omega, Nat.mul_comm]
+        rw [s]; omega
+      · exfalso
+        have s : (k + 2) * (k + 1) = k * k + 3 * k + 2 := by ring
+        omega
+      · have : (k + 2) * (k + 2) ≤ n + 2 := by omega
+        have s : (k + 2) * (k + 2) = k * k + 4 * k + 4 := by ring
+        rcases (show n + 1 = (k + 2) * (k + 2) ∨ n + 2 = (k + 2) * (k + 2) by omega) with e | e
+        · left; exact e
+        · right; left; exact e
+      · exfalso
+        have s : (k + 2) * (k + 3) = k * k + 5 * k + 6 := by ring
+        omega
+  · rintro ⟨p, hp, h | h | h | h⟩
+    · have hn' : n = p * p - 1 := by omega
+      rw [hn', integralIndex_sq_sub_one hp, show p * p - 1 + 1 = p * p by omega, Nat.sqrt_eq]
+    · have hp2 := hp.two_le
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 2 := ⟨p - 2, by omega⟩
+      have r : (q + 2) * (q + 2) = (q + 1) * (q + 1) + 2 * q + 3 := by ring
+      have r' : (q + 1 + 1) * (q + 1 + 1) = (q + 2) * (q + 2) := by ring
+      have hn' : n = (q + 2) * (q + 2) - 2 := by omega
+      apply le_antisymm (integralIndex_le_sqrt n)
+      have e : Nat.sqrt (n + 1) = q + 1 := (Nat.eq_sqrt.mpr ⟨by omega, by omega⟩).symm
+      rw [e, hn']
+      exact le_integralIndex_sq_sub_two hp
+    · have hp2 := hp.two_le
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+      rw [show q + 1 - 1 = q by omega] at h
+      have r1 : (q + 1) * q = q * q + q := by ring
+      have r2 : (q + 1) * (q + 1) = q * q + 2 * q + 1 := by ring
+      apply le_antisymm (integralIndex_le_sqrt n)
+      have e : Nat.sqrt (n + 1) = q := (Nat.eq_sqrt.mpr ⟨by omega, by omega⟩).symm
+      have hn' : n = q * (q + 1) - 1 := by rw [Nat.mul_comm]; omega
+      rw [e, hn']
+      exact le_integralIndex_of_mul hp (by omega)
+    · have hp2 := hp.two_le
+      have hp3 : 3 ≤ p := by
+        by_contra hc
+        have : p = 2 := by omega
+        subst this; omega
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 2 := ⟨p - 2, by omega⟩
+      rw [show q + 2 - 2 = q by omega] at h
+      have r1 : (q + 2) * q = q * q + 2 * q := by ring
+      have r2 : (q + 1) * (q + 1) = q * q + 2 * q + 1 := by ring
+      apply le_antisymm (integralIndex_le_sqrt n)
+      have e : Nat.sqrt (n + 1) = q := (Nat.eq_sqrt.mpr ⟨by omega, by omega⟩).symm
+      have hn' : n = q * (q + 2) - 1 := by rw [Nat.mul_comm]; omega
+      rw [e, hn']
+      exact le_integralIndex_of_mul hp (by omega)
+
+/-- Corollary 18, last part: `a(q² - 1) ≤ q - 2` for every composite `q ≥ 4`. -/
+theorem integralIndex_sq_sub_one_of_not_prime {q : ℕ} (hq : 4 ≤ q) (hnp : ¬ q.Prime) :
+    integralIndex (q * q - 1) ≤ q - 2 := by
+  rcases Nat.lt_or_ge q 5 with h5 | h5
+  · have hq4 : q = 4 := by omega
+    subst hq4
+    exact (integralIndex_le_iff (by norm_num)).mpr
+      ((intCoeffs_iff_of_table (by norm_num) derivTable2 (by norm_num) (by norm_num)).mpr (by decide))
+  obtain ⟨r, rfl⟩ : ∃ r, q = r + 5 := ⟨q - 5, by omega⟩
+  have e1 : (r + 5) * (r + 5) = r * r + 10 * r + 25 := by ring
+  have hn' : (r + 5) * (r + 5) - 1 = r * r + 10 * r + 24 := by rw [e1]; omega
+  rw [show r + 5 - 2 = r + 3 by omega, hn']
+  apply (integralIndex_le_iff (by omega)).mpr
+  have hm : r * r + 10 * r + 24 - (r + 3) + 1 ≤ 2 * (r + 3) * (r + 3 + 1) := by
+    have : 2 * (r + 3) * (r + 3 + 1) = 2 * (r * r) + 14 * r + 24 := by ring
+    omega
+  rw [intCoeffs_near_iff (by omega) (by omega) hm]
+  rintro c p hp hpm ⟨h1, h2⟩
+  have hp2 := hp.two_le
+  have h2' : c * p + (r + 3) ≤ r * r + 10 * r + 24 + c := by omega
+  have hc : r + 4 ≤ c := by omega
+  -- `p ≥ q`, and `p ≠ q` as `q` is composite
+  have hpq : r + 5 ≤ p := by
+    by_contra hlt
+    have : p * p ≤ (r + 4) * (r + 4) := Nat.mul_le_mul (by omega) (by omega)
+    have : (r + 4) * (r + 4) = r * r + 8 * r + 16 := by ring
+    omega
+  have hpq' : r + 6 ≤ p := by
+    rcases Nat.lt_or_ge (r + 5) p with h | h
+    · omega
+    · exfalso; exact hnp (by rwa [show r + 5 = p by omega])
+  obtain ⟨w, rfl⟩ : ∃ w, p = w + r + 6 := ⟨p - (r + 6), by omega⟩
+  have e2 : c * (w + r + 6) = c * w + c * (r + 6) := by ring
+  rcases Nat.lt_or_ge c (r + 5) with hc5 | hc5
+  · have hc4 : c = r + 4 := by omega
+    subst hc4
+    have e3 : (r + 4) * w + (r + 4) * (r + 6) = (r + 4) * w + (r * r + 10 * r + 24) := by ring
+    rcases Nat.eq_zero_or_pos w with hw | hw
+    · subst hw; omega
+    · have : r + 4 ≤ (r + 4) * w := Nat.le_mul_of_pos_right _ hw
+      omega
+  · have e3 : (r + 5) * (r + 5) ≤ c * (r + 5) := Nat.mul_le_mul_right _ hc5
+    have e4 : c * (r + 6) = c * (r + 5) + c := by ring
+    omega
+
+/-- Corollary 18, second part: for `n ≥ 1`, `a(n) ≥ ⌊√n⌋` iff `n + 1` or `n + 2` is the square of a prime `p`,
+or `n + 1 = p (p - 1)` or `n + 1 = p (p - 2)` with `p` prime; and then `a(n) = ⌊√(n+1)⌋` (by
+`integralIndex_eq_sqrt_iff`). -/
+theorem sqrt_le_integralIndex_iff {n : ℕ} (hn : 1 ≤ n) :
+    Nat.sqrt n ≤ integralIndex n ↔
+      ∃ p, p.Prime ∧ (n + 1 = p * p ∨ n + 2 = p * p ∨ n + 1 = p * (p - 1) ∨ n + 1 = p * (p - 2)) := by
+  constructor
+  · intro h
+    have hle := integralIndex_le_sqrt n
+    rcases Nat.eq_or_lt_of_le hle with heq | hlt
+    · exact (integralIndex_eq_sqrt_iff hn).mp heq
+    · -- `⌊√n⌋ < ⌊√(n+1)⌋`, so `n + 1 = q²` and `a(n) = q - 1`
+      set q := Nat.sqrt (n + 1) with hq
+      have hq1 : q * q ≤ n + 1 := Nat.sqrt_le (n + 1)
+      have hsn : Nat.sqrt n < q := by omega
+      have hqn : ¬ q * q ≤ n := fun h' => by
+        have := Nat.le_sqrt.mpr h'
+        omega
+      have hsq : n + 1 = q * q := by omega
+      have hq2 : 2 ≤ q := by
+        by_contra h2
+        have : q * q ≤ 1 * 1 := Nat.mul_le_mul (show q ≤ 1 by omega) (show q ≤ 1 by omega)
+        omega
+      have hs : Nat.sqrt n = q - 1 := by
+        refine (Nat.eq_sqrt.mpr ⟨?_, ?_⟩).symm
+        · have : (q - 1) * (q - 1) ≤ q * q - 1 := by
+            have : (q - 1) * (q - 1) + 2 * q = q * q + 1 := by
+              zify [show 1 ≤ q by omega, show 1 ≤ q * q by nlinarith]; ring
+            omega
+          omega
+        · rw [show q - 1 + 1 = q by omega]; omega
+      by_cases hqp : q.Prime
+      · exact ⟨q, hqp, Or.inl hsq⟩
+      · exfalso
+        have hq4 : 4 ≤ q := by
+          by_contra h4
+          rcases (show q = 2 ∨ q = 3 by omega) with h23 | h23 <;> rw [h23] at hqp <;>
+            exact hqp (by norm_num)
+        have := integralIndex_sq_sub_one_of_not_prime hq4 hqp
+        rw [show q * q - 1 = n by omega] at this
+        omega
+  · intro h
+    rw [(integralIndex_eq_sqrt_iff hn).mpr h]
+    exact Nat.sqrt_le_sqrt (by omega)
+
+/-- Theorem 25: let `D ≥ 0` and `n ≥ ((D+1)(D+3))²`. Then `a(n) > ⌊√n⌋ - D` iff `n = p (p - δ) - t` for a prime
+`p` and integers `δ ≥ 0`, `t ≥ 1` with `t + ⌈δ/2⌉ ≤ D + 1`. -/
+theorem integralIndex_top_iff {D n : ℕ} (hn : ((D + 1) * (D + 3)) ^ 2 ≤ n) :
+    Nat.sqrt n - D < integralIndex n ↔
+      ∃ p δ t, p.Prime ∧ 1 ≤ t ∧ t + (δ + 1) / 2 ≤ D + 1 ∧ n + t = p * (p - δ) := by
+  have hs1 : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
+  have hs2 : n < (Nat.sqrt n + 1) * (Nat.sqrt n + 1) := Nat.lt_succ_sqrt n
+  have hsE : (D + 1) * (D + 3) ≤ Nat.sqrt n := Nat.le_sqrt.mpr (by rw [← pow_two]; exact hn)
+  have hE : (D + 1) * (D + 3) = D * D + 4 * D + 3 := by ring
+  obtain ⟨k, hk⟩ : ∃ k, Nat.sqrt n = k + D := ⟨Nat.sqrt n - D, by omega⟩
+  rw [hk] at hs1 hs2 hsE
+  rw [hk, show k + D - D = k by omega]
+  have hkE : D * D + 3 * D + 3 ≤ k := by omega
+  have hk1 : 1 ≤ k := by omega
+  have r1 : (k + D) * (k + D) = k * k + 2 * (k * D) + D * D := by ring
+  have r2 : (k + D + 1) * (k + D + 1) = k * k + 2 * (k * D) + D * D + 2 * k + 2 * D + 1 := by ring
+  have hkk : (D * D + 3 * D + 3) * k ≤ k * k := Nat.mul_le_mul_right k hkE
+  have r3 : (D * D + 3 * D + 3) * k = D * D * k + 3 * (k * D) + 3 * k := by ring
+  have hDk : D * D ≤ D * D * k := Nat.le_mul_of_pos_right _ (by omega)
+  have hkn : k ≤ n := by nlinarith
+  have hm : n - k + 1 ≤ 2 * k * (k + 1) := by
+    have e : 2 * k * (k + 1) = 2 * (k * k) + 2 * k := by ring
+    omega
+  rw [← not_le, integralIndex_le_iff hk1, intCoeffs_near_iff hk1 hkn hm]
+  push Not
+  constructor
+  · rintro ⟨c, p, hp, hpm, h1, h2⟩
+    have hp2 := hp.two_le
+    have h2' : c * p + k ≤ n + c := by omega
+    have hck : k < c := by
+      by_contra hc
+      have : c * p ≤ n := by omega
+      omega
+    -- `c ≤ p`
+    have hcp : c ≤ p := by
+      by_contra hc
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+      have e1 : (q + 2) * q ≤ c * q := Nat.mul_le_mul_right q (by omega)
+      have e2 : c * (q + 1) = c * q + c := by ring
+      have e3 : (q + 2) * q = q * q + 2 * q := by ring
+      have e4 : (q + 1) * (q + 1) = q * q + 2 * q + 1 := by ring
+      omega
+    -- `p ≤ ⌊√n⌋ + D + 1`
+    have hpb : p ≤ k + 2 * D + 1 := by
+      by_contra hc
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+      have e1 : (k + 1) * (k + 2 * D + 1) ≤ c * q := Nat.mul_le_mul (by omega) (by omega)
+      have e2 : c * (q + 1) = c * q + c := by ring
+      have e3 : (k + 1) * (k + 2 * D + 1) = k * k + 2 * (k * D) + 2 * k + 2 * D + 1 := by ring
+      omega
+    obtain ⟨δ, hδ⟩ : ∃ δ, p = c + δ := ⟨p - c, by omega⟩
+    have hδD : δ ≤ 2 * D := by omega
+    refine ⟨p, δ, c * p - n, hp, by omega, ?_, ?_⟩
+    · -- `u = p - ⌊δ/2⌋ - 1` satisfies `u² ≤ n`, so `u ≤ ⌊√n⌋`
+      set f := δ / 2 with hf
+      have hfD : f ≤ D := by omega
+      obtain ⟨u, hu⟩ : ∃ u, p = u + f + 1 := ⟨p - f - 1, by omega⟩
+      have hcf : u ≤ c + f := by omega
+      have e1 : u * p ≤ (c + f) * p := Nat.mul_le_mul_right p hcf
+      have e2 : (c + f) * p = c * p + f * p := by ring
+      have e3 : u * p = u * u + u * f + u := by rw [hu]; ring
+      have e4 : f * p = u * f + f * f + f := by rw [hu]; ring
+      have hff : f * f ≤ D * D := Nat.mul_le_mul hfD hfD
+      have hun : u * u ≤ n := by omega
+      have hus : u ≤ k + D := by
+        have := Nat.le_sqrt.mpr hun
+        omega
+      omega
+    · rw [show p - δ = c by omega, Nat.mul_comm p c]; omega
+  · rintro ⟨p, δ, t, hp, ht1, htD, hnt⟩
+    have hp2 := hp.two_le
+    have hδp : δ ≤ p := by
+      by_contra h
+      rw [show p - δ = 0 by omega, Nat.mul_zero] at hnt
+      omega
+    refine ⟨p - δ, p, hp, ?_, ?_, ?_⟩
+    · have e1 : p * (p - δ) ≤ p * p := Nat.mul_le_mul_left p (by omega)
+      omega
+    · rw [Nat.mul_comm]; omega
+    · obtain ⟨w, hw⟩ : ∃ w, p = w + 2 * (δ / 2) := ⟨p - 2 * (δ / 2), by omega⟩
+      have e2 : p * (p - δ) ≤ p * w := Nat.mul_le_mul_left p (by omega)
+      have e3 : p * w + δ / 2 * (δ / 2) = (w + δ / 2) * (w + δ / 2) := by rw [hw]; ring
+      have hlt : (k + D) * (k + D) < (w + δ / 2) * (w + δ / 2) := by omega
+      have hsl : k + D < w + δ / 2 := Nat.mul_self_lt_mul_self_iff.mp hlt
+      rw [Nat.mul_comm]
+      omega
 
 /-- For `c ≥ 1` and `q = ⌊n/c⌋ + 1 ≥ 2`: `q² + (n mod c) > n + 1` iff `c (c - 1) ≤ n`, as
 `q² + (n mod c) - (n + 1) = (q - 1)(q + 1 - c)`. -/

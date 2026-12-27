@@ -41,8 +41,12 @@ the primes `p > √n` with `s_p(n) ≥ p`.
    On average `√n − a(n)` has order `n^{1/4} √(log n)`: for `0 < x ≤ 1` the set of `n` with
    `√n − a(n) < x n^{1/4} √(log n)` has upper density at most `x²` and lower density at least `c₀x²`
    (Theorem 23, by a first and a second moment and Selberg's sieve), and `√n − a(n) < n^{1/3+ε}` for almost all
-   `n` (Theorem 24). For squares, `t − a(t²) > √(t log t)/6` infinitely often (Theorem 22).
-   **Conjecture 25:** `(√n − a(n))/(n^{1/4} √(log n))` has the Rayleigh distribution `1 − e^{−x²}` as limiting
+   `n` (Theorem 24). For squares, `t − a(t²) > √(t log t)/6` infinitely often (Theorem 22). At the top the
+   description is exact: `a(n) ≥ ⌊√n⌋` iff `n+1` or `n+2` is `p²`, or `n+1` is `p(p−1)` or `p(p−2)`, for a prime
+   `p` (then `a(n) = ⌈√(n+2)⌉ − 1`; so `a(q² − 1) ≤ q − 2` for composite `q`, Corollary 18), and for every `D ≥ 0`
+   and `n ≥ (D+1)²(D+3)²`, `a(n) > ⌊√n⌋ − D` iff `n = p(p−δ) − t` for a prime `p` and integers `δ ≥ 0`, `t ≥ 1`
+   with `t + ⌈δ/2⌉ ≤ D + 1`; these `n ≤ X` number `(D+1)² π(√X) + O(D³√X/log² X + D⁴)` (Theorem 25).
+   **Conjecture 26:** `(√n − a(n))/(n^{1/4} √(log n))` has the Rayleigh distribution `1 − e^{−x²}` as limiting
    distribution, and `0 < limsup (√n − a(n))/(n^{1/4} log n) < ∞`. Computations up to `2^35` agree with the first
    part (for instance, the proportion below `x = 1` is 0.650 on `[2^23, 2^24)`, 0.635 on a sample of `[2^34, 2^35)`,
    against `1 − 1/e = 0.632`).
@@ -50,8 +54,9 @@ the primes `p > √n` with `s_p(n) ≥ p`.
 Results 2, 5 and the first part of 1 need only one prime; results 3 and 4 use the bounds for `k ≥ 2`, and
 the table in 4 uses the stronger bounds of Sections 3 and 4 of the paper. Result 6 needs only the criterion
 for the denominators (Proposition 9); result 7 uses the estimate of Section 3 and a computation; result 8 uses
-the criterion and analytic number theory (Theorems 20, 22, 23, 24), or only the criterion (Theorem 16,
-Corollary 17, and the results used to prove the others).
+the criterion and analytic number theory (Theorems 20, 22, 23, 24 and the count in Theorem 25), or only the
+criterion (Theorem 16, Corollaries 17 and 18, the first part of Theorem 25, and the results used to prove the
+others).
 
 The paper is [`paper/kellner.pdf`](paper/kellner.pdf).
 
@@ -71,7 +76,8 @@ Theorem 10, and the good primes `p > √m` of Theorem 12 give the lower bounds. 
 `p ≤ √m` can keep it from being integral, and a prime `p > √m` does if and only if `n < cp ≤ n + c − k` for some
 `c`. So `a(n) > k` if and only if `n mod c ≥ k` for some `c` with `⌊n/c⌋ + 1` prime and large, which gives
 Corollary 17. For `k = ⌊√n⌋ − D` the expected number of such `c` is about `D²/(√n log n)`; Theorem 23 makes this
-precise on average, and Conjecture 25 is the Poisson model for it.
+precise on average, Theorem 25 exactly for bounded `D` (where `c` is within `2D` of a prime `p` and
+`cp − n ≤ D + 1`), and Conjecture 26 is the Poisson model for it.
 
 ## The Lean formalization
 
@@ -97,7 +103,8 @@ For `n < 1.6·10^13` Theorem 1 (for `k ≤ 3`) is proved without this hypothesis
 **What is formalized.** "proved": no hypothesis. "hyp.": assuming `ThetaBound`. "comp.": established
 only by the programs in `verify/` (see below), not in Lean. "paper": proved in the paper only. The results of
 Sections 7 and 8 are stated for `integralIndex n`, the least `k ≥ 1` such that the `k`-th derivative of
-`Polynomial.bernoulli n` has integer coefficients, and need neither `ThetaBound` nor any computation.
+`Polynomial.bernoulli n` has integer coefficients. They do not need `ThetaBound`; the only computations they
+use are the kernel-checked tables of `S̄_1`, `S̄_2` for `n ≤ 2016` (small cases of Corollary 18).
 
 | Result (paper) | Lean name | Status |
 |---|---|---|
@@ -117,9 +124,11 @@ Sections 7 and 8 are stated for `integralIndex n`, the least `k ≥ 1` such that
 | Theorem 12, Corollary 13 (`ω(D_n^+) > √n/(4 log² n)`, effective bounds for all `k`) | — | comp. |
 | Lemmas 14, 15, Theorem 16 (the criterion near `k²`) | `witness_small`, `witness_large_iff`, `intCoeffs_near_iff` | proved |
 | Corollary 17 (the closed formula) | `maxRem_lt_integralIndex`, `integralIndex_eq_maxRem` | proved |
-| Corollary 18, Theorem 19, Lemma 21 | `le_integralIndex_of_mul`, `intCoeffs_family`, `integralIndex_family`, `intCoeffs_sq_iff` | proved |
-| Theorems 20, 22, 23, 24 (`a(n) ~ √n`, squares, density, almost all `n`) | — | paper |
-| Data for Conjecture 25 | — | comp. |
+| Corollary 18 (`a(AB−1) ≥ A`; `a(n) ≥ ⌊√n⌋` iff one of four forms) | `le_integralIndex_of_mul`, `integralIndex_eq_sqrt_iff`, `sqrt_le_integralIndex_iff`, `integralIndex_sq_sub_one_of_not_prime` | proved |
+| Theorem 19, Lemma 21 | `intCoeffs_family`, `integralIndex_family`, `intCoeffs_sq_iff` | proved |
+| Theorem 25, first statement (`a(n) > ⌊√n⌋ − D` for `n ≥ (D+1)²(D+3)²`) | `integralIndex_top_iff` | proved |
+| Theorems 20, 22, 23, 24 (`a(n) ~ √n`, squares, density, almost all `n`), the count in Theorem 25 | — | paper |
+| Data for Theorem 25 and Conjecture 26 | — | comp. |
 
 `(goodPrimes n).card` is `ω(D_n^+)` (`mem_goodPrimes_iff_digits`), and `polyDen P` is the denominator of a
 polynomial `P ∈ ℚ[X]`, the least positive integer `d` with `d P ∈ ℤ[X]` (`polyDen_dvd_iff`).
@@ -160,9 +169,9 @@ non-zero status if a program fails or a value differs. The programs use integer 
 rational lower bounds for logarithms in `omega_bound.py`). Since (3.2) of the paper covers `s ≥ 678407`, the
 proofs need the computation of Section 4 only for `s < 678407`; `QUICK=1` checks (4.1) only in that range.
 The newer programs are `index.cpp` (the integral index `a(n)` for `n < 2^24`: Theorem 10, Corollary 11, the
-table of Corollary 4 recomputed, Lemmas 14 and 15, Theorem 16, Corollaries 17 and 18, Theorem 19, Lemma 21, and the
-data of Section 8), `sample.cpp` (`a(n)` by Corollary 17 for `10^5` random `n` in `[2^j, 2^(j+1))`,
-`j = 24, 26, …, 34`, and the data for Theorem 23 and Conjecture 25) and `omega_bound.py` (the constants of
+table of Corollary 4 recomputed, Lemmas 14 and 15, Theorem 16, Corollaries 17 and 18, Theorem 19, Lemma 21,
+Theorem 25 for `D ≤ 62`, and the data of Section 8), `sample.cpp` (`a(n)` by Corollary 17 for `10^5` random `n` in
+`[2^j, 2^(j+1))`, `j = 24, 26, …, 34`, and the data for Theorem 23 and Conjecture 26) and `omega_bound.py` (the constants of
 Section 3, and Theorem 12). The CI runs `QUICK=1 ./verify/run_all.sh` on every push (`.github/workflows/verify.yml`).
 
 ## References

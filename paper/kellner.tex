@@ -37,8 +37,11 @@ effective. Finally, using an exact criterion for $B_n^{(k)}(x)\in\ZZ[x]$ when $n
 primes in short intervals, we show that $a(n)=\sqrt n+O(n^{49/100}(\log n)^{33/25})$, and that
 $a(n)=1+\max\{n\bmod c:c(c-1)\le n,\ \fl{n/c}+1\text{ prime}\}$ for all large $n$. On average $\sqrt n-a(n)$ is of order
 $n^{1/4}\sqrt{\log n}$: for $0<x\le1$ the proportion of $n$ with $\sqrt n-a(n)<x\,n^{1/4}\sqrt{\log n}$ lies between $c_0x^2$ and $x^2$,
-and $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for almost all $n$. We conjecture that $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting
-distribution function $1-e^{-x^2}$, in agreement with computations up to $2^{35}$.
+and $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for almost all $n$. At the other end, an exact description of the $n$ with
+$a(n)>\fl{\sqrt n}-D$ shows that, for each fixed $D\ge0$, there are $(D+1)^2\pi(\sqrt X)+O_D(\sqrt X/\log^2X)$ of them up to $X$.
+We conjecture that
+$(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting distribution function $1-e^{-x^2}$, in agreement with computations up to
+$2^{35}$.
 \end{abstract}
 \maketitle
 
@@ -138,7 +141,9 @@ non-effective results of \cite{BLMS}. In Section~\ref{sec:index} we find the lea
 (Corollary~\ref{cor:index}), prove that $\omega(\Dp_n)>\sqrt n/(4\log^2n)$ for all $n>192$ (Theorem~\ref{thm:explicit}), and deduce
 the effective bounds $a(n)>(\sqrt n-1)/(4\log^2n)$ and $\max\Sb_k<10^5k^2\log^4(k+1)+k$ for all $k$ (Corollary~\ref{cor:effective}).
 In Section~\ref{sec:size} we give an exact criterion for $n\in\Sb_k$ when $n\le2k^2+3k-1$ (Theorem~\ref{thm:near}); for instance,
-$a(n)\ge A$ whenever $n+1=AB$ with $A\le B$ and $B$ prime (Corollary~\ref{cor:AB}). The criterion gives a closed formula:
+$a(n)\ge A$ whenever $n+1=AB$ with $A\le B$ and $B$ prime, and the bound of Corollary~\ref{cor:index} is attained exactly when
+$n+1$ or $n+2$ is the square of a prime $p$, or $n+1$ is $p(p-1)$ or $p(p-2)$ (Corollary~\ref{cor:AB}). The criterion gives a
+closed formula:
 $a(n)=1+\max\{n\bmod c:c(c-1)\le n,\ \fl{n/c}+1\text{ is prime}\}$ whenever the right-hand side is at least about $\sqrt{n/2}$
 (Corollary~\ref{cor:formula}), and so for all large $n$. Combining the criterion with Vaaler's approximation
 of the sawtooth function, an estimate of Granville and Ramar\'e for exponential sums over primes, and Huxley's theorem on primes in short
@@ -150,7 +155,9 @@ so that $a(n)\sim\sqrt n$ and $|\Sb_k|\sim\max\Sb_k\sim k^2$ (Theorem~\ref{thm:a
 $\sqrt n-a(n)$: for $0<x\le1$ the set of $n$ with $\sqrt n-a(n)<x\,n^{1/4}\sqrt{\log n}$ has upper density at most $x^2$ and lower
 density at least $c_0x^2$, with an absolute constant $c_0>0$ (Theorem~\ref{thm:density}), and $\sqrt n-a(n)<n^{1/3+\varepsilon}$ for
 almost all $n$ (Theorem~\ref{thm:almostall}). For squares, $t-a(t^2)>\sqrt{t\log t}/6$ for infinitely many $t$
-(Theorem~\ref{thm:squares}). We conjecture that $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting distribution function
+(Theorem~\ref{thm:squares}). For bounded $D$ the description is exact: if $n\ge(D+1)^2(D+3)^2$, then $a(n)>\fl{\sqrt n}-D$ if and only
+if $n=p(p-\delta)-t$ for a prime $p$ and integers $\delta\ge0$, $t\ge1$ with $t+\lceil\delta/2\rceil\le D+1$, and the number of these
+$n\le X$ is $(D+1)^2\pi(\sqrt X)+O(D^3\sqrt X/\log^2X+D^4)$ (Theorem~\ref{thm:top}). We conjecture that $(\sqrt n-a(n))/(n^{1/4}\sqrt{\log n})$ has the limiting distribution function
 $1-e^{-x^2}$, and that the largest values of $\sqrt n-a(n)$ are of order $n^{1/4}\log n$ (Conjecture~\ref{conj:size}).
 
 \section{The counting lemma}
@@ -359,7 +366,8 @@ For $n\ge1$,
 \[
 a(n)\le\lceil\sqrt{n+2}\,\rceil-1,
 \]
-with equality if $n+1$ is the square of a prime. For $k\ge1$ the least $n$ with $a(n)=k$ is $kq-1$, where $q$ is the least prime
+with equality if $n+1$ is the square of a prime (Corollary~\ref{cor:AB} below gives all cases of equality). For $k\ge1$ the least
+$n$ with $a(n)=k$ is $kq-1$, where $q$ is the least prime
 $q\ge k$. The set $\Sb_k$ contains $1,2,\dots,k^2+2k-1$, and it contains $k^2+2k$ if and only if $k+1$ is not a prime.
 \end{corollary}
 \begin{proof}
@@ -499,14 +507,32 @@ test the $c$ with $c(c-1)\le n$ downwards from the largest one, until $c-1$ does
 these are about $\sqrt n-a(n)$ values of $c$.
 
 \begin{corollary}\label{cor:AB}
-If $n+1=AB$ with $1\le A\le B$ and $B$ prime, then $a(n)\ge A$.
+If $n+1=AB$ with $1\le A\le B$ and $B$ prime, then $a(n)\ge A$. Moreover, for $n\ge1$ we have $a(n)\ge\fl{\sqrt n}$ if and only
+if $n+1=p^2$, $n+2=p^2$, $n+1=p(p-1)$ or $n+1=p(p-2)$ for some prime $p$, and then $a(n)=\lceil\sqrt{n+2}\,\rceil-1$. In particular
+$a(q^2-1)\le q-2$ for every composite $q\ge4$.
 \end{corollary}
 \begin{proof}
-We may assume that $A\ge2$. Let $k=A-1$ and $m=n-k+1=A(B-1)+1$. Then $m<B^2$, and $c=A$, $p=B$ satisfy $m+k=cp<m+c$. So $B$ is a
-witness for $(m,k)$ by Lemma~\ref{lem:large}, and $n\notin\Sb_{A-1}$.
+For the first claim we may assume that $A\ge2$. Let $k=A-1$ and $m=n-k+1=A(B-1)+1$. Then $m<B^2$, and $c=A$, $p=B$ satisfy
+$m+k=cp<m+c$. So $B$ is a witness for $(m,k)$ by Lemma~\ref{lem:large}, and $n\notin\Sb_{A-1}$.
+
+Let $K=\lceil\sqrt{n+2}\,\rceil-1$, so that $K^2\le n+1<(K+1)^2$ and $a(n)\le K$ by Corollary~\ref{cor:index}. If $n+1=p^2$, then
+$a(n)=K$ by Corollary~\ref{cor:index}. If $n+1=p(p-1)$ or $n+1=p(p-2)$, then $K=p-1$ or $K=p-2$, and $a(n)\ge K$ by the first claim.
+If $n+2=p^2$ with $p\ge3$, then $K=p-1$, and with $k=p-2$ and $m=n-k+1=p^2-p+1<p^2$ the integer $c=p$ satisfies $m+k\le cp<m+c$; so
+$p$ is a witness for $(m,k)$ by Lemma~\ref{lem:large}, and $a(n)>p-2$; and $a(2)=1=K$. So in all four cases
+$a(n)=K\ge\fl{\sqrt n}$.
+
+Conversely, let $s=\fl{\sqrt n}$ and $a(n)\ge s$. For $n\le15$ the lists of $\Sb_1$ and $\Sb_2$ in Corollaries~\ref{cor:first}
+and~\ref{cor:higher} show that $n\in\{1,2,3,5,7,8,14\}$, and each of these has one of the four forms. Let $n\ge16$, so that $s\ge4$,
+and let $k=s-1$ and $m=n-k+1$. Then $s^2-s+2\le m\le s^2+s+2\le2k(k+1)$ and $n\notin\Sb_k$, so Theorem~\ref{thm:near} gives an
+integer $c\ge s$ and a prime $p>\sqrt m>s-1$ with $n<cp\le n+c-s+1$; thus $c(p-1)\le n-s+1\le s^2+s+1$. Hence $p\le s+2$, and $c\le s+1$
+if $p\ge s+1$. If $p=s$, then $p^2>m$ gives $n<s^2+s-2$, so that $c(s-1)<s^2-1$, $c=s$ and $cp=s^2\le n$, which is impossible. If
+$c=s$, then $cp=n+1$ with $p\in\{s+1,s+2\}$, so that $n+1=p(p-1)$ or $n+1=p(p-2)$. If $c=s+1$, then $n<cp\le n+2$, and $p=s+2$ is
+impossible as $(s+1)(s+2)>s^2+2s+2\ge n+2$; so $p=s+1$, and $p^2$ is $n+1$ or $n+2$. Finally, for composite $q\ge4$ the number
+$n=q^2-1$ has none of the four forms, and $\fl{\sqrt n}=q-1$.
 \end{proof}
 
-For $A=B$ this is the case of equality in Corollary~\ref{cor:index}. The same mechanism produces values of $a(n)$ well below $\sqrt n$.
+So the bound of Corollary~\ref{cor:index} is attained for $4\pi(\sqrt x)+O(1)$ of the $n\le x$ (for $2254$ of the $n<2^{24}$). The same mechanism produces values of
+$a(n)$ well below $\sqrt n$.
 
 \begin{theorem}\label{thm:family}
 Let $d\ge2$ and $t\ge3d^2$ be integers, and $n=t^2-d^2-1$. If $t+d$ is prime, then $a(n)\ge t-d$. If $t+d$ is composite, then
@@ -756,6 +782,57 @@ theorem \cite{Sel}, that almost all intervals $[y,y+f(y)\log^2y]$ contain a prim
 $\sqrt n-a(n)<n^{1/4}(\log n)^2f(n)$ for almost all $n$; by Theorem~\ref{thm:density}, $n^{1/4}$ cannot be replaced by a smaller power.
 \end{remark}
 
+For bounded values of $\sqrt n-a(n)$, Theorem~\ref{thm:near} gives an exact description and an asymptotic count, which extends the
+second part of Corollary~\ref{cor:AB} to every depth.
+
+\begin{theorem}\label{thm:top}
+Let $D\ge0$ and $n\ge(D+1)^2(D+3)^2$. Then $a(n)>\fl{\sqrt n}-D$ if and only if
+\[
+n=p(p-\delta)-t
+\]
+for a prime $p$ and integers $\delta\ge0$ and $t\ge1$ with $t+\lceil\delta/2\rceil\le D+1$. Consequently, uniformly for $D\ge0$ and
+$X\ge2$,
+\[
+\#\{n\le X:\ a(n)>\fl{\sqrt n}-D\}=(D+1)^2\,\pi(\sqrt X)+O\Bigl(\frac{D^3\sqrt X}{\log^2X}+D^4\Bigr).
+\]
+\end{theorem}
+\begin{proof}
+Let $s=\fl{\sqrt n}$, $k=s-D$ and $m=n-k+1$. As $s\ge(D+1)(D+3)$, we have $k\ge(D+1)^2+D+2$ and $m\le s^2+s+D+1\le2k(k+1)$. So by
+Theorem~\ref{thm:near}, $a(n)>k$ if and only if there are an integer $c$ and a prime $p>\sqrt m$ with $n<cp\le n+c-k$.
+
+Let $c$ and $p$ be such, and let $\delta=p-c$ and $t=cp-n\ge1$. If $\delta<0$, then $n\ge c(p-1)+k\ge p^2-1+k$, that is, $m\ge p^2$,
+which is false; so $\delta\ge0$. As $c\ge k+1$ and $c(p-1)\le n-k\le s^2+s+D=(k+1)(s+D)+D^2$ with $D^2<k+1$, we have $p\le s+D+1$,
+and so $\delta\le2D$. Let $f=\fl{\delta/2}\le D$ and $u=p-f-1$. As $t\le c-k\le p-k$ and $k\ge(D+1)^2$, we have
+$u-t\ge k-f-1\ge f^2+f$; and $c\ge p-2f-1=u-f$, so that
+\[
+n=cp-t\ge(u-f)(u+f+1)-t=u^2+u-f^2-f-t\ge u^2 .
+\]
+Hence $s\ge u$, and $t\le c-k=c-s+D\le c-u+D=D+1-\lceil\delta/2\rceil$.
+
+Conversely, let $n=p(p-\delta)-t$ as in the theorem, and let $c=p-\delta$ and $f=\fl{\delta/2}$. Then $n<cp\le p(p-2f)\le(p-f)^2$,
+so that $s\le p-f-1$, and $cp-n=t\le D+1-\delta+f\le c-s+D=c-k$. Moreover $m=n-s+D+1\le p^2-t-s+D+1<p^2$. So $c$ and $p$ have the
+required properties.
+
+For the count, let $n_0=(D+1)^2(D+3)^2$. The $(D+1)^2$ pairs $(\delta,t)$ allowed in the theorem give, for a prime $p>D+1$,
+distinct integers $n=p(p-\delta)-t$ (as $1\le t\le D+1<p$), all in $[p^2-2Dp-D-1,p^2)$. So each prime $p$ with $p^2\le X+1$ and
+$p^2-2Dp-D-1\ge n_0$ gives $(D+1)^2$ integers $n\in[n_0,X]$. Any other prime giving some $n\in[n_0,X]$ lies in
+$(\sqrt{X+1},\sqrt X+2D+1]$ or below $\sqrt{n_0}+2D+1$; these $O(D^2)$ primes contribute $O(D^4)$, as do the $n<n_0$. If $n\ge n_0$ has
+two representations, with primes $p<p'$, then $p,p'\in(\sqrt n,s+D+1]$ by the first part, so that $g=p'-p\le D$. So the
+representations of the $n\in[n_0,X]$ other than the one with the largest prime number at most $(D+1)^2\sum_{1\le g\le D}\pi_2(g)$,
+where $\pi_2(g)$ is the number of primes $p\le\sqrt X+2D+1$ with $p+g$ prime. If $D\le\sqrt X$, then $\pi_2(g)\ll\mathfrak S(g)\sqrt X/\log^2X$ and $\sum_{g\le D}\mathfrak S(g)\ll D$, as in the proof of
+Theorem~\ref{thm:density}; and if $D>\sqrt X$ the error term exceeds $X$.
+\end{proof}
+
+For $D=0$ and $D=1$ the first statement holds for all $n\ge1$, by Corollary~\ref{cor:AB}: $a(n)>\fl{\sqrt n}$ if and only if $n+1$ is
+the square of a prime, and $a(n)\ge\fl{\sqrt n}$ if and only if $n$ has one of the four forms there. So for every fixed $j\ge0$,
+$a(n)=\fl{\sqrt n}-j$ for $(2j+3+o(1))\,\pi(\sqrt X)$ of the $n\le X$. As each prime $p$ contributes $(D+1)^2$ integers in an interval
+of length about $2Dp$ near $p^2$, for $D=o(\log X)$ the integers $n$ near $X$ with $\fl{\sqrt n}-a(n)<D$ have density about
+$D^2/(\sqrt X\log X)$; formally, for $D=x\,X^{1/4}\sqrt{\log X}$ this is the upper bound $x^2$ of Theorem~\ref{thm:density}.
+For $n<2^{24}$ we checked the first statement of Theorem~\ref{thm:top} for all $D\le62$ and $n\ge(D+1)^2(D+3)^2$. The bound for $n$
+is nearly sharp: for $D=35$ the statement fails at $n=1\,575\,019$, which is $0.84\,(D+1)^2(D+3)^2$. The numbers of $n<2^{24}$ with
+$a(n)>\fl{\sqrt n}-D$ for $D=0,1,2,5,10,20$ are $564$, $2254$, $5069$, $20\,012$, $66\,277$, $236\,147$, against
+$(D+1)^2\pi(4096)=564$, $2256$, $5076$, $20\,304$, $68\,244$, $248\,724$.
+
 The proof of Theorem~\ref{thm:density} shows that the mean of $N_D(n)$ is $x^2+o(1)$ for $D\approx x\,n^{1/4}\sqrt{\log n}$. If the
 primes it counts occurred independently, $N_D(n)$ would be approximately Poisson distributed, and $n$ would belong to $E_x$ with
 probability about $1-e^{-x^2}$. For $D=\lambda n^{1/4}\log n$ the same model gives the probability $n^{-\lambda^2+o(1)}$ for
@@ -821,8 +898,9 @@ denominator of a polynomial defined as above). The statement \lean{oeis_A195441}
 the statement \lean{OeisA195441.conjecture} of the \lean{formal-conjectures} project, but it carries the hypothesis \lean{ThetaBound};
 so it does not settle that formal statement unconditionally. In Sections~\ref{sec:index} and~\ref{sec:size} the formal statements are
 about the coefficients of the iterated derivatives of \lean{Polynomial.bernoulli}, and about $a(n)$ defined as the least $k\ge1$ for
-which they are integers (\lean{integralIndex}); the nesting $\Sb_k\subset\Sb_{k+1}$ is proved, not assumed. These results need neither
-\lean{ThetaBound} nor any computation.
+which they are integers (\lean{integralIndex}); the nesting $\Sb_k\subset\Sb_{k+1}$ is proved, not assumed. These results do not
+need \lean{ThetaBound}, and the only computations they use are the kernel-checked lists of $\Sb_1$ and $\Sb_2$ up to $2016$, for the
+small cases of Corollary~\ref{cor:AB}.
 
 \begin{table}[ht]
 \small
@@ -846,8 +924,10 @@ Corollary \ref{cor:index} & \lean{integralIndex_le_sqrt}, \lean{integralIndex_sq
 Theorem \ref{thm:explicit}, Corollary \ref{cor:effective} & --- & comp.\\
 Lemmas \ref{lem:small}, \ref{lem:large}, Theorem \ref{thm:near} & \lean{witness_small}, \lean{witness_large_iff}, \lean{intCoeffs_near_iff} & proved\\
 Corollary \ref{cor:formula} & \lean{maxRem_lt_integralIndex}, \lean{integralIndex_eq_maxRem} & proved\\
-Corollary \ref{cor:AB}, Theorem \ref{thm:family}, Lemma \ref{lem:squares} & \lean{le_integralIndex_of_mul}, \lean{integralIndex_family}, \lean{intCoeffs_sq_iff} & proved\\
-Theorems \ref{thm:asymp}, \ref{thm:squares}, \ref{thm:density}, \ref{thm:almostall} & --- & paper\\
+Corollary \ref{cor:AB} & \lean{le_integralIndex_of_mul}, \lean{integralIndex_eq_sqrt_iff}, \lean{sqrt_le_integralIndex_iff}, \lean{integralIndex_sq_sub_one_of_not_prime} & proved\\
+Theorem \ref{thm:family}, Lemma \ref{lem:squares} & \lean{integralIndex_family}, \lean{intCoeffs_sq_iff} & proved\\
+Theorem \ref{thm:top}, first statement & \lean{integralIndex_top_iff} & proved\\
+Theorems \ref{thm:asymp}, \ref{thm:squares}, \ref{thm:density}, \ref{thm:almostall}; the count in Theorem \ref{thm:top} & --- & paper\\
 Data of Section \ref{sec:size} & --- & comp.\\
 \end{tabular}
 \end{table}

@@ -56,7 +56,7 @@ elab "#assert_axioms_prefix" pre:ident : command => do
   KellnerBernoulli.bernoulli_sub_den_eq_radical_iff KellnerBernoulli.bernoulli_iterate_derivative_two
   KellnerBernoulli.bernoulli_iterate_derivative_three KellnerBernoulli.kellner2017
   KellnerBernoulli.alekseyev
--- Sections 7 and 8: Theorem 10, Corollaries 11, 17 and 18, Lemmas 14, 15 and 21, Theorems 16 and 19
+-- Sections 7 and 8: Theorem 10, Corollaries 11, 17 and 18, Lemmas 14, 15 and 21, Theorems 16, 19 and 25
 #assert_axioms KellnerBernoulli.intCoeffs_iff_no_witness KellnerBernoulli.integralIndex_le_iff
   KellnerBernoulli.intCoeffs_of_le_gap KellnerBernoulli.not_intCoeffs_gap KellnerBernoulli.integralIndex_gap
   KellnerBernoulli.integralIndex_le_sqrt KellnerBernoulli.integralIndex_sq_sub_one
@@ -65,6 +65,9 @@ elab "#assert_axioms_prefix" pre:ident : command => do
   KellnerBernoulli.integralIndex_family KellnerBernoulli.intCoeffs_sq_iff
   KellnerBernoulli.integralIndex_eq_maxRem KellnerBernoulli.maxRem_lt_integralIndex
   KellnerBernoulli.integralIndex_least KellnerBernoulli.intCoeffs_of_le_sq_add KellnerBernoulli.intCoeffs_sq_add_iff
+  KellnerBernoulli.integralIndex_eq_sqrt_iff KellnerBernoulli.le_integralIndex_sq_sub_two
+  KellnerBernoulli.sqrt_le_integralIndex_iff KellnerBernoulli.integralIndex_sq_sub_one_of_not_prime
+  KellnerBernoulli.integralIndex_top_iff
 -- The published estimates imply the hypothesis `ThetaBound`
 #assert_axioms KellnerBernoulli.ThetaBound.of_rosserSchoenfeld KellnerBernoulli.ThetaBound.of_dusart
 -- Everything else
